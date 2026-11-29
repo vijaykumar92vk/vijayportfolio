@@ -115,6 +115,7 @@ export function Navbar() {
               <button
                 type="button"
                 role="tab"
+                data-cursor-zone="code"
                 aria-selected={mode === "dev"}
                 onClick={() => setMode("dev")}
                 onMouseEnter={() => playSfx("hover")}
@@ -139,6 +140,7 @@ export function Navbar() {
               <button
                 type="button"
                 role="tab"
+                data-cursor-zone="content"
                 aria-selected={mode === "creator"}
                 onClick={() => setMode("creator")}
                 onMouseEnter={() => playSfx("hover")}

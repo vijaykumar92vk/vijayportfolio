@@ -16,6 +16,7 @@ export function CreatorWorld() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -14 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      data-cursor-zone="content"
       className="relative bg-creator-mesh"
     >
       <ShowreelPlayer />

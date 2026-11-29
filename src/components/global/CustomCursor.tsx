@@ -1,28 +1,81 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
-import { Play, MoveHorizontal, ArrowUpRight } from "lucide-react";
-import { useWorld } from "@/context/WorldContext";
+import React, { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 
-type CursorVariant = "default" | "pointer" | "project" | "video" | "drag";
+type CursorZone = "default" | "code" | "content";
+
+function CmdSymbol() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-[18px] w-[18px] text-white"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 7.5L10.5 12L5 16.5" />
+      <motion.path
+        d="M12.5 16.5H19"
+        animate={{ opacity: [1, 1, 0.18, 0.18, 1] }}
+        transition={{ duration: 1.15, repeat: Infinity, ease: "easeInOut" }}
+      />
+    </svg>
+  );
+}
+
+function ReelSymbol() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-[19px] w-[19px] text-white"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <motion.g
+        animate={{ rotate: 360 }}
+        transition={{ duration: 7.5, repeat: Infinity, ease: "linear" }}
+        style={{ transformOrigin: "11px 11px" }}
+      >
+        <circle cx="11" cy="11" r="7.5" />
+        <circle cx="11" cy="11" r="1.4" fill="currentColor" stroke="none" />
+        <circle cx="11" cy="6.7" r="1.15" fill="currentColor" stroke="none" />
+        <circle cx="11" cy="15.3" r="1.15" fill="currentColor" stroke="none" />
+        <circle cx="6.7" cy="11" r="1.15" fill="currentColor" stroke="none" />
+        <circle cx="15.3" cy="11" r="1.15" fill="currentColor" stroke="none" />
+      </motion.g>
+      <path d="M11 18.5H20" />
+    </svg>
+  );
+}
 
 export function CustomCursor() {
-  const { mode } = useWorld();
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [variant, setVariant] = useState<CursorVariant>("default");
-  const [label, setLabel] = useState("");
+  const [zone, setZone] = useState<CursorZone>("default");
+  const [interactive, setInteractive] = useState(false);
   const [pressed, setPressed] = useState(false);
+  const [isTextField, setIsTextField] = useState(false);
 
-  const mouseX = useMotionValue(-100);
-  const mouseY = useMotionValue(-100);
-
-  const dotX = useSpring(mouseX, { stiffness: 900, damping: 45, mass: 0.15 });
-  const dotY = useSpring(mouseY, { stiffness: 900, damping: 45, mass: 0.15 });
-
-  const ringX = useSpring(mouseX, { stiffness: 260, damping: 28, mass: 0.5 });
-  const ringY = useSpring(mouseY, { stiffness: 260, damping: 28, mass: 0.5 });
+  const cursorRef = useRef<HTMLDivElement>(null);
+  const stateRef = useRef({
+    targetX: -100,
+    targetY: -100,
+    currX: -100,
+    currY: -100,
+    initialized: false,
+    visible: false,
+    zone: "default" as CursorZone,
+    interactive: false,
+    isTextField: false,
+  });
 
   useEffect(() => {
     const isFinePointer = window.matchMedia("(pointer: fine)").matches;
@@ -35,141 +88,192 @@ export function CustomCursor() {
     setEnabled(true);
     document.body.classList.add("has-custom-cursor");
 
-    const onPointerMove = (e: PointerEvent) => {
-      mouseX.set(e.clientX);
-      mouseY.set(e.clientY);
-      if (!visible) setVisible(true);
+    const syncFromTarget = (el: HTMLElement | null) => {
+      if (!el) return;
+
+      const textInput = Boolean(
+        el.closest("input[type='text'], input[type='email'], input:not([type='range']), textarea")
+      );
+      if (textInput !== stateRef.current.isTextField) {
+        stateRef.current.isTextField = textInput;
+        setIsTextField(textInput);
+      }
+
+      const zoneEl = el.closest<HTMLElement>("[data-cursor-zone]");
+      const attr = zoneEl?.getAttribute("data-cursor-zone");
+      const nextZone: CursorZone =
+        attr === "code" || attr === "content" ? attr : "default";
+
+      if (nextZone !== stateRef.current.zone) {
+        stateRef.current.zone = nextZone;
+        setZone(nextZone);
+      }
+
+      const isInteractive = Boolean(
+        el.closest("a, button, [role='button'], [role='slider'], [role='tab']")
+      );
+      if (isInteractive !== stateRef.current.interactive) {
+        stateRef.current.interactive = isInteractive;
+        setInteractive(isInteractive);
+      }
     };
 
-    const onPointerOver = (e: MouseEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (!target) return;
+    const onPointerMove = (e: PointerEvent) => {
+      const s = stateRef.current;
+      s.targetX = e.clientX;
+      s.targetY = e.clientY;
 
-      const cursorEl = target.closest<HTMLElement>("[data-cursor]");
-      if (cursorEl) {
-        const type = cursorEl.getAttribute("data-cursor") as CursorVariant;
-        const text = cursorEl.getAttribute("data-cursor-text") || "";
-        if (
-          type === "project" ||
-          type === "video" ||
-          type === "drag" ||
-          type === "pointer"
-        ) {
-          setVariant(type);
-          setLabel(text);
-          return;
-        }
+      if (!s.initialized) {
+        s.currX = e.clientX;
+        s.currY = e.clientY;
+        s.initialized = true;
       }
 
-      const interactive = target.closest(
-        "a, button, [role='button'], input, textarea, select"
-      );
-      if (interactive) {
-        setVariant("pointer");
-        setLabel("");
-      } else {
-        setVariant("default");
-        setLabel("");
+      if (!s.visible) {
+        s.visible = true;
+        setVisible(true);
       }
+
+      syncFromTarget(e.target as HTMLElement | null);
+    };
+
+    const onScroll = () => {
+      const s = stateRef.current;
+      if (!s.visible || !s.initialized) return;
+      const el = document.elementFromPoint(s.targetX, s.targetY) as HTMLElement | null;
+      syncFromTarget(el);
     };
 
     const onMouseDown = () => setPressed(true);
     const onMouseUp = () => setPressed(false);
-    const onMouseLeave = () => setVisible(false);
-    const onMouseEnter = () => setVisible(true);
+    const onMouseLeave = () => {
+      stateRef.current.visible = false;
+      setVisible(false);
+    };
+    const onMouseEnter = () => {
+      if (stateRef.current.initialized) {
+        stateRef.current.visible = true;
+        setVisible(true);
+      }
+    };
+
+    // Frame-rate-independent smooth glide loop (60Hz / 120Hz / 240Hz)
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const animate = (now: number) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      const s = stateRef.current;
+      const ease = 1 - Math.exp(-20 * dt);
+      s.currX += (s.targetX - s.currX) * ease;
+      s.currY += (s.targetY - s.currY) * ease;
+
+      if (cursorRef.current) {
+        cursorRef.current.style.transform = `translate3d(${s.currX}px, ${s.currY}px, 0)`;
+      }
+
+      rafId = requestAnimationFrame(animate);
+    };
+
+    rafId = requestAnimationFrame(animate);
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
-    document.addEventListener("mouseover", onPointerOver, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("mousedown", onMouseDown);
     window.addEventListener("mouseup", onMouseUp);
     document.addEventListener("mouseleave", onMouseLeave);
     document.addEventListener("mouseenter", onMouseEnter);
 
     return () => {
+      cancelAnimationFrame(rafId);
       document.body.classList.remove("has-custom-cursor");
       window.removeEventListener("pointermove", onPointerMove);
-      document.removeEventListener("mouseover", onPointerOver);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("mousedown", onMouseDown);
       window.removeEventListener("mouseup", onMouseUp);
       document.removeEventListener("mouseleave", onMouseLeave);
       document.removeEventListener("mouseenter", onMouseEnter);
     };
-  }, [mouseX, mouseY, visible]);
+  }, []);
 
   if (!enabled) return null;
 
-  const accent = mode === "dev" ? "#CCFF00" : "#FF2E88";
-  const isExpanded =
-    variant === "project" || variant === "video" || variant === "drag";
+  const isSymbol = zone === "code" || zone === "content";
+  const showCursor = visible && !isTextField;
 
   return (
     <div
       className="pointer-events-none fixed inset-0 z-[95] overflow-hidden"
       aria-hidden="true"
     >
-      {/* Outer ring / badge */}
-      <motion.div
-        style={{
-          x: ringX,
-          y: ringY,
-          translateX: "-50%",
-          translateY: "-50%",
-        }}
-        animate={{
-          opacity: visible ? 1 : 0,
-          width: isExpanded ? 84 : variant === "pointer" ? 46 : 34,
-          height: isExpanded ? 84 : variant === "pointer" ? 46 : 34,
-          scale: pressed ? 0.86 : 1,
-          backgroundColor: isExpanded
-            ? accent
-            : variant === "pointer"
-            ? `${accent}1A`
-            : "transparent",
-          borderColor: isExpanded
-            ? accent
-            : variant === "pointer"
-            ? accent
-            : "rgba(255,255,255,0.45)",
-        }}
-        transition={{ type: "spring", stiffness: 360, damping: 28 }}
-        className="fixed left-0 top-0 flex items-center justify-center rounded-full border backdrop-blur-[2px]"
+      <div
+        ref={cursorRef}
+        className="fixed left-0 top-0 will-change-transform"
+        style={{ transform: "translate3d(-100px, -100px, 0)" }}
       >
-        {variant === "project" && (
-          <span className="flex items-center gap-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-black">
-            {label || "VIEW"}
-            <ArrowUpRight className="h-3 w-3" />
-          </span>
-        )}
-        {variant === "video" && (
-          <span className="flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
-            <Play className="h-3.5 w-3.5 fill-current" />
-            {label || "PLAY"}
-          </span>
-        )}
-        {variant === "drag" && (
-          <span className="flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-black">
-            <MoveHorizontal className="h-3.5 w-3.5" />
-            {label || "DRAG"}
-          </span>
-        )}
-      </motion.div>
+        <motion.div
+          animate={{
+            opacity: showCursor ? 1 : 0,
+            scale: pressed ? 0.86 : interactive ? 1.12 : 1,
+          }}
+          transition={{ type: "spring", stiffness: 420, damping: 30, mass: 0.35 }}
+          className="-translate-x-1/2 -translate-y-1/2"
+        >
+          <motion.div
+            animate={{
+              width: isSymbol ? 38 : interactive ? 26 : 16,
+              height: isSymbol ? 38 : interactive ? 26 : 16,
+            }}
+            transition={{ type: "spring", stiffness: 360, damping: 28 }}
+            className={
+              isSymbol
+                ? "flex items-center justify-center rounded-full border border-white/25 bg-zinc-950/85 backdrop-blur-md"
+                : "flex items-center justify-center rounded-full border border-white/55 bg-white/10 backdrop-blur-[2px]"
+            }
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              {zone === "code" && (
+                <motion.span
+                  key="cmd"
+                  initial={{ opacity: 0, scale: 0.65, rotate: -10 }}
+                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                  exit={{ opacity: 0, scale: 0.65, rotate: 10 }}
+                  transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                  className="flex items-center justify-center"
+                >
+                  <CmdSymbol />
+                </motion.span>
+              )}
 
-      {/* Inner precision dot */}
-      <motion.div
-        style={{
-          x: dotX,
-          y: dotY,
-          translateX: "-50%",
-          translateY: "-50%",
-        }}
-        animate={{
-          opacity: visible && !isExpanded ? 1 : 0,
-          scale: pressed ? 0.6 : variant === "pointer" ? 0.5 : 1,
-          backgroundColor: accent,
-        }}
-        transition={{ duration: 0.14 }}
-        className="fixed left-0 top-0 h-2 w-2 rounded-full"
-      />
+              {zone === "content" && (
+                <motion.span
+                  key="reel"
+                  initial={{ opacity: 0, scale: 0.65, rotate: -18 }}
+                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                  exit={{ opacity: 0, scale: 0.65, rotate: 18 }}
+                  transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                  className="flex items-center justify-center"
+                >
+                  <ReelSymbol />
+                </motion.span>
+              )}
+
+              {zone === "default" && (
+                <motion.span
+                  key="dot"
+                  initial={{ opacity: 0, scale: 0.5 }}
+                  animate={{ opacity: 1, scale: interactive ? 0.6 : 1 }}
+                  exit={{ opacity: 0, scale: 0.5 }}
+                  transition={{ duration: 0.14 }}
+                  className="h-1.5 w-1.5 rounded-full bg-white"
+                />
+              )}
+            </AnimatePresence>
+          </motion.div>
+        </motion.div>
+      </div>
     </div>
   );
 }

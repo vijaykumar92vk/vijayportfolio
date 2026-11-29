@@ -61,8 +61,7 @@ export function HeroSplit() {
           onClick={() => enterWorld("dev")}
           animate={{ flexGrow: devFlex }}
           transition={{ type: "spring", stiffness: 180, damping: 26 }}
-          data-cursor="project"
-          data-cursor-text="BUILD"
+          data-cursor-zone="code"
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
@@ -174,8 +173,7 @@ export function HeroSplit() {
           onClick={() => enterWorld("creator")}
           animate={{ flexGrow: creatorFlex }}
           transition={{ type: "spring", stiffness: 180, damping: 26 }}
-          data-cursor="video"
-          data-cursor-text="CREATE"
+          data-cursor-zone="content"
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {

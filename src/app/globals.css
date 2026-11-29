@@ -48,9 +48,15 @@ body {
 /* Custom cursor enabled only on fine-pointer non-reduced-motion devices */
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
   body.has-custom-cursor,
-  body.has-custom-cursor a,
-  body.has-custom-cursor button {
+  body.has-custom-cursor * {
     cursor: none !important;
+  }
+
+  body.has-custom-cursor input[type="text"],
+  body.has-custom-cursor input[type="email"],
+  body.has-custom-cursor input:not([type="range"]),
+  body.has-custom-cursor textarea {
+    cursor: text !important;
   }
 }
 

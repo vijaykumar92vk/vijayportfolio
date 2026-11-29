@@ -47,15 +47,13 @@ export function CinematicOverlay() {
 
   return (
     <div className="pointer-events-none fixed inset-0 z-40 overflow-hidden" aria-hidden="true">
-      {/* Follow-mouse radial spotlight tinted to active world */}
+      {/* Subtle neutral follow-mouse ambient light (no neon tint) */}
       <div
         ref={spotlightRef}
         className="absolute inset-0 transition-opacity duration-500"
         style={{
           background:
-            mode === "dev"
-              ? "radial-gradient(580px circle at var(--mx, 50%) var(--my, 35%), rgba(204, 255, 0, 0.065), rgba(0, 229, 255, 0.025) 45%, transparent 75%)"
-              : "radial-gradient(620px circle at var(--mx, 50%) var(--my, 35%), rgba(255, 46, 136, 0.09), rgba(255, 107, 53, 0.04) 45%, transparent 75%)",
+            "radial-gradient(520px circle at var(--mx, 50%) var(--my, 35%), rgba(255, 255, 255, 0.025), transparent 70%)",
         }}
       />
 

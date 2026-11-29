@@ -41,7 +41,10 @@ export function PortfolioExperience({
       {showSplitHero ? (
         <HeroSplit />
       ) : (
-        <section className="relative overflow-hidden border-b border-white/10 pb-14 pt-32">
+        <section
+          data-cursor-zone={mode === "dev" ? "code" : "content"}
+          className="relative overflow-hidden border-b border-white/10 pb-14 pt-32"
+        >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <span
               className={cn(
@@ -81,6 +84,7 @@ export function PortfolioExperience({
         <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
           <motion.button
             type="button"
+            data-cursor-zone={mode === "dev" ? "content" : "code"}
             whileHover={{ scale: 1.01 }}
             whileTap={{ scale: 0.99 }}
             onClick={() => {
