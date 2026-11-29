@@ -75,8 +75,8 @@ export function Navbar() {
           className={cn(
             "flex items-center justify-between rounded-2xl border px-3 py-2 transition-all duration-500 sm:px-4",
             scrolled
-              ? "border-white/10 bg-[#070709]/80 shadow-2xl backdrop-blur-xl"
-              : "border-white/5 bg-black/30 backdrop-blur-md"
+              ? "border-white/10 bg-[#070709]/85 shadow-2xl backdrop-blur-xl"
+              : "border-transparent bg-transparent"
           )}
         >
           {/* Left: Monogram & Identity */}

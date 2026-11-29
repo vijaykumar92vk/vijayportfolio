@@ -32,6 +32,7 @@ const config: Config = {
       fontFamily: {
         sans: ["var(--font-space-grotesk)", "system-ui", "sans-serif"],
         display: ["var(--font-bebas-neue)", "Impact", "sans-serif"],
+        editorial: ["var(--font-editorial)", "Georgia", "serif"],
         mono: ["var(--font-jetbrains-mono)", "ui-monospace", "monospace"],
       },
       animation: {

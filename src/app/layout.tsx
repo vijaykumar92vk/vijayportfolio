@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Bebas_Neue, JetBrains_Mono } from "next/font/google";
+import {
+  Space_Grotesk,
+  Bebas_Neue,
+  JetBrains_Mono,
+  Instrument_Serif,
+} from "next/font/google";
 import "./globals.css";
 import { WorldProvider } from "@/context/WorldContext";
 import { LenisScrollProvider } from "@/components/providers/LenisScrollProvider";
@@ -30,6 +35,14 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const instrumentSerif = Instrument_Serif({
+  weight: "400",
+  style: ["normal", "italic"],
+  subsets: ["latin"],
+  variable: "--font-editorial",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Vijay Kumar — Two Worlds, One Site | Builder & Motion Creator",
   description:
@@ -53,7 +66,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-world="dev"
-      className={`${spaceGrotesk.variable} ${bebasNeue.variable} ${jetbrainsMono.variable}`}
+      className={`${spaceGrotesk.variable} ${bebasNeue.variable} ${jetbrainsMono.variable} ${instrumentSerif.variable}`}
       suppressHydrationWarning
     >
       <body className="font-sans antialiased selection:bg-accent/30">

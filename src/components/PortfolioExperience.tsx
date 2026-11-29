@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRightLeft, Terminal, Clapperboard } from "lucide-react";
 import { useWorld } from "@/context/WorldContext";
 import { WorldMode } from "@/data/portfolio";
-import { HeroSplit } from "@/components/hero/HeroSplit";
+import { PortraitMosaicLanding } from "@/components/hero/PortraitMosaicLanding";
 import { DevWorld } from "@/components/dev/DevWorld";
 import { CreatorWorld } from "@/components/creator/CreatorWorld";
 import { ScrollTimeline } from "@/components/shared/ScrollTimeline";
@@ -37,9 +37,9 @@ export function PortfolioExperience({
 
   return (
     <main className="relative min-h-screen">
-      {/* Split Hero on `/` or Direct World Header on `/dev` and `/create` */}
+      {/* Reference Mosaic Portrait Landing on `/` or Direct World Header on `/dev` and `/create` */}
       {showSplitHero ? (
-        <HeroSplit />
+        <PortraitMosaicLanding />
       ) : (
         <section
           data-cursor-zone={mode === "dev" ? "code" : "content"}
