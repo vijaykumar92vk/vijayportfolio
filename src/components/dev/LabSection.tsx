@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { motion, useMotionValue } from "framer-motion";
 import {
   FlaskConical,
@@ -262,6 +263,7 @@ function MicroInteractionsToy() {
 
 /* 3. Interactive CLI Terminal Sandbox */
 function TerminalToy() {
+  const router = useRouter();
   const { setMode, triggerKonami, playSfx } = useWorld();
   const [input, setInput] = useState("");
   const [lines, setLines] = useState<{ type: "cmd" | "out"; text: string }[]>([
@@ -296,8 +298,11 @@ function TerminalToy() {
       response =
         "1. PulseCanvas Studio  2. Velox Edge Telemetry  3. FrameForge Pipeline  4. Kinetic UI";
     } else if (cmd === "mode create") {
-      response = "Switching reality matrix -> CREATE WORLD (Neon Magenta)...";
-      window.setTimeout(() => setMode("creator"), 450);
+      response = "Switching reality matrix -> /create (Content World)...";
+      window.setTimeout(() => {
+        setMode("creator");
+        router.push("/create");
+      }, 450);
     } else if (cmd === "konami") {
       response = "Launching Overdrive Confetti Protocol!";
       triggerKonami();

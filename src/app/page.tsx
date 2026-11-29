@@ -1,5 +1,5 @@
-import { PortfolioExperience } from "@/components/PortfolioExperience";
+import { PortraitMosaicLanding } from "@/components/hero/PortraitMosaicLanding";
 
 export default function HomePage() {
-  return <PortfolioExperience showSplitHero />;
+  return <PortraitMosaicLanding />;
 }

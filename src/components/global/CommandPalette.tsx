@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Search,
@@ -34,6 +35,8 @@ interface CommandItem {
 }
 
 export function CommandPalette() {
+  const router = useRouter();
+  const pathname = usePathname();
   const {
     mode,
     setMode,
@@ -53,13 +56,23 @@ export function CommandPalette() {
 
   const jumpTo = (sectionId: string, targetMode?: "dev" | "creator") => {
     setCommandOpen(false);
+    const desiredPath =
+      targetMode === "dev"
+        ? "/dev"
+        : targetMode === "creator"
+        ? "/create"
+        : pathname === "/"
+        ? mode === "dev"
+          ? "/dev"
+          : "/create"
+        : pathname;
+
     if (targetMode && targetMode !== mode) {
       setMode(targetMode);
-      window.setTimeout(() => {
-        document
-          .getElementById(sectionId)
-          ?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 260);
+    }
+
+    if (pathname !== desiredPath) {
+      router.push(`${desiredPath}#${sectionId}`);
     } else {
       window.setTimeout(() => {
         document
@@ -74,34 +87,36 @@ export function CommandPalette() {
       {
         id: "switch-dev",
         group: "Switch Worlds",
-        label: "Enter BUILD World (Developer Mode)",
-        hint: "Lime & Cyan",
+        label: "Enter BUILD World (Coding Portfolio)",
+        hint: "/dev",
         icon: <Terminal className="h-4 w-4 text-[#CCFF00]" />,
         action: () => {
           setCommandOpen(false);
-          setMode("dev", { scrollToContent: true });
+          setMode("dev");
+          router.push("/dev");
         },
       },
       {
         id: "switch-creator",
         group: "Switch Worlds",
-        label: "Enter CREATE World (Creator & Motion Mode)",
-        hint: "Magenta & Sunset",
+        label: "Enter CREATE World (Content & Motion Portfolio)",
+        hint: "/create",
         icon: <Clapperboard className="h-4 w-4 text-[#FF2E88]" />,
         action: () => {
           setCommandOpen(false);
-          setMode("creator", { scrollToContent: true });
+          setMode("creator");
+          router.push("/create");
         },
       },
       {
         id: "nav-hero",
         group: "Jump To Section",
-        label: "Split Hero Switcher",
-        hint: "Top",
+        label: "Starting Portrait Gateway",
+        hint: "/",
         icon: <Compass className="h-4 w-4 text-zinc-400" />,
         action: () => {
           setCommandOpen(false);
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          router.push("/");
         },
       },
       {

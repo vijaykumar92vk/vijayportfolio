@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   Command,
@@ -17,6 +18,8 @@ import { Magnetic } from "@/components/ui/Magnetic";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
+  const pathname = usePathname();
+  const router = useRouter();
   const {
     mode,
     setMode,
@@ -36,6 +39,17 @@ export function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // The standalone starting gateway page (`/`) renders its own ultra-minimal editorial header
+  if (pathname === "/") return null;
+
+  const switchRoute = (target: "dev" | "creator") => {
+    setMode(target);
+    const dest = target === "dev" ? "/dev" : "/create";
+    if (pathname !== dest) {
+      router.push(dest);
+    }
+  };
 
   const navLinks =
     mode === "dev"
@@ -117,7 +131,7 @@ export function Navbar() {
                 role="tab"
                 data-cursor-zone="code"
                 aria-selected={mode === "dev"}
-                onClick={() => setMode("dev")}
+                onClick={() => switchRoute("dev")}
                 onMouseEnter={() => playSfx("hover")}
                 className={cn(
                   "relative z-10 flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors sm:px-3.5",
@@ -142,7 +156,7 @@ export function Navbar() {
                 role="tab"
                 data-cursor-zone="content"
                 aria-selected={mode === "creator"}
-                onClick={() => setMode("creator")}
+                onClick={() => switchRoute("creator")}
                 onMouseEnter={() => playSfx("hover")}
                 className={cn(
                   "relative z-10 flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors sm:px-3.5",
