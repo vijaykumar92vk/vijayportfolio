@@ -1,15 +1,19 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { useWorld } from "@/context/WorldContext";
 
 export function CinematicOverlay() {
+  const pathname = usePathname();
   const { mode } = useWorld();
   const spotlightRef = useRef<HTMLDivElement>(null);
   const grainCanvasRef = useRef<HTMLCanvasElement>(null);
+  const isGateway = pathname === "/";
 
-  // Follow-mouse spotlight radial gradient
+  // Follow-mouse spotlight radial gradient (disabled on gateway page for crisp clarity)
   useEffect(() => {
+    if (isGateway) return;
     const el = spotlightRef.current;
     if (!el) return;
 
@@ -20,10 +24,11 @@ export function CinematicOverlay() {
 
     window.addEventListener("pointermove", handleMove, { passive: true });
     return () => window.removeEventListener("pointermove", handleMove);
-  }, []);
+  }, [isGateway]);
 
-  // Procedural subtle film grain tile rendered once on canvas
+  // Procedural subtle film grain tile (disabled on gateway page)
   useEffect(() => {
+    if (isGateway) return;
     const canvas = grainCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -43,11 +48,16 @@ export function CinematicOverlay() {
       data[i + 3] = 36;
     }
     ctx.putImageData(imgData, 0, 0);
-  }, []);
+  }, [isGateway]);
+
+  if (isGateway) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-40 overflow-hidden" aria-hidden="true">
-      {/* Subtle neutral follow-mouse ambient light (no neon tint) */}
+    <div
+      className="pointer-events-none fixed inset-0 z-40 overflow-hidden"
+      aria-hidden="true"
+    >
+      {/* Subtle neutral follow-mouse ambient light */}
       <div
         ref={spotlightRef}
         className="absolute inset-0 transition-opacity duration-500"
@@ -57,7 +67,7 @@ export function CinematicOverlay() {
         }}
       />
 
-      {/* Film grain canvas texture tiled via CSS background */}
+      {/* Film grain canvas texture */}
       <canvas
         ref={grainCanvasRef}
         className="h-full w-full object-cover mix-blend-overlay transition-opacity duration-500"

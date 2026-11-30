@@ -8,9 +8,6 @@ import {
   Film,
   ArrowLeft,
   ArrowRight,
-  Command,
-  Volume2,
-  VolumeX,
 } from "lucide-react";
 import { useWorld } from "@/context/WorldContext";
 import { SITE_CONFIG } from "@/data/portfolio";
@@ -19,14 +16,7 @@ import { Magnetic } from "@/components/ui/Magnetic";
 
 export function PortraitMosaicLanding() {
   const router = useRouter();
-  const {
-    preloaderDone,
-    setMode,
-    setCommandOpen,
-    soundEnabled,
-    toggleSound,
-    playSfx,
-  } = useWorld();
+  const { preloaderDone, setMode, playSfx } = useWorld();
 
   const [liveTime, setLiveTime] = useState("--:--");
   const [hoverRealm, setHoverRealm] = useState<"dev" | "creator" | null>(null);
@@ -69,16 +59,6 @@ export function PortraitMosaicLanding() {
         ready={preloaderDone}
         warpActive={warping}
         hoverRealm={hoverRealm}
-      />
-
-      {/* Subtle top & bottom dark edge vignettes so header, Name & Sigma Welcome read effortlessly */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-[#050505]/85 to-transparent"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[44%] bg-gradient-to-t from-[#050505] via-[#050505]/82 to-transparent"
       />
 
       {/* Delicate Handwritten White Calligraphic Signature Stroke sweeping across portrait */}
@@ -136,7 +116,7 @@ export function PortraitMosaicLanding() {
           <div>
             <p className="text-zinc-500">Currently</p>
             <p className="text-zinc-200">
-              Full-Stack Engineer &amp; Motion Creator
+              Full-Stack Engineer &amp; Content Creator
             </p>
           </div>
           <div>
@@ -151,32 +131,14 @@ export function PortraitMosaicLanding() {
           </div>
         </div>
 
-        {/* Right subtle utility controls */}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={toggleSound}
-            aria-label={soundEnabled ? "Mute UI audio" : "Enable UI audio"}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/50 text-zinc-400 transition-colors hover:border-white/40 hover:text-white"
-          >
-            {soundEnabled ? (
-              <Volume2 className="h-3.5 w-3.5 text-white" />
-            ) : (
-              <VolumeX className="h-3.5 w-3.5" />
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              playSfx("paletteOpen");
-              setCommandOpen(true);
-            }}
-            aria-label="Open Command Palette"
-            className="flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-black/50 px-3 font-mono text-[11px] text-zinc-300 transition-colors hover:border-white/40 hover:text-white"
-          >
-            <Command className="h-3 w-3" />
-            <span>K</span>
-          </button>
+        {/* Top-right terminal-style VK signature badge */}
+        <div
+          aria-label="VK Terminal Mark"
+          className="flex items-center rounded-lg border border-white/15 bg-black/60 px-3 py-1.5 font-mono text-xs font-bold tracking-[0.22em] text-white"
+        >
+          <span className="mr-1.5 text-zinc-500">&gt;</span>
+          <span>{SITE_CONFIG.monogram}</span>
+          <span className="ml-1 inline-block h-3 w-1.5 animate-pulse bg-white" />
         </div>
       </motion.header>
 
