@@ -71,10 +71,14 @@ export function PortraitMosaicLanding() {
         hoverRealm={hoverRealm}
       />
 
-      {/* Subtle bottom vignette so Name + Sigma Terminal Welcome read crisply */}
+      {/* Subtle top & bottom dark edge vignettes so header, Name & Sigma Welcome read effortlessly */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[42%] bg-gradient-to-t from-[#050505] via-[#050505]/78 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-[#050505]/85 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[44%] bg-gradient-to-t from-[#050505] via-[#050505]/82 to-transparent"
       />
 
       {/* Delicate Handwritten White Calligraphic Signature Stroke sweeping across portrait */}
@@ -198,7 +202,7 @@ export function PortraitMosaicLanding() {
               }}
               onMouseLeave={() => setHoverRealm(null)}
               onClick={() => handleNavigateWorld("dev")}
-              className="group flex items-center gap-3 rounded-full border border-white/25 bg-black/70 px-6 py-3.5 font-mono text-xs text-white backdrop-blur-md transition-all duration-300 hover:border-white hover:bg-white hover:text-black"
+              className="group flex items-center gap-3 rounded-full border border-white/25 bg-[#050505]/85 px-6 py-3.5 font-mono text-xs text-white backdrop-blur-md transition-all duration-300 hover:border-white hover:bg-white hover:text-black"
             >
               <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-1" />
               <Terminal className="h-4 w-4" />
@@ -235,7 +239,7 @@ export function PortraitMosaicLanding() {
               }}
               onMouseLeave={() => setHoverRealm(null)}
               onClick={() => handleNavigateWorld("creator")}
-              className="group flex items-center gap-3 rounded-full border border-white/25 bg-black/70 px-6 py-3.5 font-mono text-xs text-white backdrop-blur-md transition-all duration-300 hover:border-white hover:bg-white hover:text-black"
+              className="group flex items-center gap-3 rounded-full border border-white/25 bg-[#050505]/85 px-6 py-3.5 font-mono text-xs text-white backdrop-blur-md transition-all duration-300 hover:border-white hover:bg-white hover:text-black"
             >
               <span className="text-sm font-semibold tracking-[0.18em]">
                 CREATE

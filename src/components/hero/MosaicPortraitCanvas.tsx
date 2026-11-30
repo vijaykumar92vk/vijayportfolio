@@ -57,6 +57,146 @@ function easeOutQuint(t: number) {
   return 1 - Math.pow(1 - t, 5);
 }
 
+/**
+ * Draws a sleek monochrome 3D architectural square-grid corridor moving smoothly
+ * inward into the screen (inspired by the NULL SIGNAL tunnel reference), then
+ * layers a soft radial depth-fog pocket behind the center portrait so foreground
+ * elements and portrait tiles remain razor-sharp and undisturbed.
+ */
+function drawSquareGridCorridor(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  elapsedSec: number,
+  tunnelPhase: number,
+  pointerX: number,
+  pointerY: number,
+  realmLean: number,
+  portraitCenterX: number,
+  portraitCenterY: number,
+  portraitSize: number,
+  reducedMotion: boolean
+) {
+  const isCompact = width < 768;
+  const roomW = isCompact ? 0.9 : 1.2;
+  const roomH = isCompact ? 1.05 : 0.84;
+  const zMin = 0.24;
+  const zMax = 7.4;
+  const focal = Math.min(width, height) * (isCompact ? 0.56 : 0.64);
+
+  // Vanishing point gently shifts with pointer + hovered realm
+  const vpX =
+    width * 0.5 + pointerX * width * 0.042 + realmLean * width * 0.32;
+  const vpY =
+    (isCompact ? height * 0.35 : height * 0.43) + pointerY * height * 0.032;
+
+  // Subtle architectural curve sway deep in the corridor (like reference)
+  const bendAmpX = reducedMotion ? 0.008 : Math.sin(elapsedSec * 0.36) * 0.015;
+  const bendAmpY = reducedMotion ? 0.004 : Math.cos(elapsedSec * 0.29) * 0.009;
+
+  const project = (rx: number, ry: number, z: number): [number, number] => {
+    const zCurve = Math.max(0, z - zMin);
+    const bx = bendAmpX * zCurve * zCurve;
+    const by = bendAmpY * zCurve * zCurve;
+    return [vpX + ((rx + bx) / z) * focal, vpY + ((ry + by) / z) * focal];
+  };
+
+  ctx.save();
+  ctx.lineWidth = 1;
+
+  // 1) Longitudinal wall grid lines matched to 1:1 square cell pitch on all 4 walls
+  const divX = isCompact ? 6 : 8; // cell width ~ 0.30
+  const divY = isCompact ? 7 : 6; // cell height ~ 0.28
+  const depthSamples = 16;
+
+  const drawWallLine = (rx: number, ry: number, isCorner: boolean) => {
+    for (let s = 0; s < depthSamples; s++) {
+      const t0 = s / depthSamples;
+      const t1 = (s + 1) / depthSamples;
+      const z0 = zMin * Math.pow(zMax / zMin, t0);
+      const z1 = zMin * Math.pow(zMax / zMin, t1);
+
+      const fade = Math.pow(1 - t0, 1.5);
+      const alpha = (isCorner ? 0.24 : 0.14) * fade;
+      if (alpha < 0.006) break;
+
+      const [x0, y0] = project(rx, ry, z0);
+      const [x1, y1] = project(rx, ry, z1);
+
+      ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.stroke();
+    }
+  };
+
+  // Floor & Ceiling longitudinal lines
+  for (let i = 0; i <= divX; i++) {
+    const u = -1 + (2 * i) / divX;
+    const isCorner = i === 0 || i === divX;
+    drawWallLine(u * roomW, -roomH, isCorner);
+    drawWallLine(u * roomW, roomH, isCorner);
+  }
+  // Left & Right Wall longitudinal lines (excluding corners already drawn)
+  for (let j = 1; j < divY; j++) {
+    const v = -1 + (2 * j) / divY;
+    drawWallLine(-roomW, v * roomH, false);
+    drawWallLine(roomW, v * roomH, false);
+  }
+
+  // 2) Transverse square corridor rings (Δz ≈ 0.30 -> true 1:1 square cells!) moving INWARD
+  const ringCount = 24;
+  const spacing = (zMax - zMin) / ringCount;
+  const phaseFrac = ((tunnelPhase % 1) + 1) % 1;
+
+  for (let k = -1; k < ringCount; k++) {
+    const z = zMin + (k + phaseFrac) * spacing;
+    if (z <= 0.14 || z > zMax) continue;
+
+    const normDepth = Math.max(0, Math.min(1, (z - zMin) / (zMax - zMin)));
+    const nearFade = Math.min(1, (z - 0.14) / 0.18);
+    const farFade = Math.pow(1 - normDepth, 1.45);
+    const alpha = 0.22 * nearFade * farFade;
+    if (alpha < 0.008) continue;
+
+    const [tlx, tly] = project(-roomW, -roomH, z);
+    const [trx, try_] = project(roomW, -roomH, z);
+    const [brx, bry] = project(roomW, roomH, z);
+    const [blx, bly] = project(-roomW, roomH, z);
+
+    ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.moveTo(tlx, tly);
+    ctx.lineTo(trx, try_);
+    ctx.lineTo(brx, bry);
+    ctx.lineTo(blx, bly);
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  // 3) Soft deep abyss fog at vanishing core + portrait isolation shield
+  // Ensures Vijay's mosaic portrait & signature never compete with background grid lines
+  const shieldRadius = Math.max(portraitSize * 0.68, Math.min(width, height) * 0.34);
+  const shield = ctx.createRadialGradient(
+    portraitCenterX,
+    portraitCenterY,
+    shieldRadius * 0.08,
+    portraitCenterX,
+    portraitCenterY,
+    shieldRadius
+  );
+  shield.addColorStop(0, "rgba(5, 5, 5, 0.94)");
+  shield.addColorStop(0.54, "rgba(5, 5, 5, 0.78)");
+  shield.addColorStop(0.82, "rgba(5, 5, 5, 0.30)");
+  shield.addColorStop(1, "rgba(5, 5, 5, 0)");
+
+  ctx.fillStyle = shield;
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.restore();
+}
+
 export function MosaicPortraitCanvas({
   ready,
   warpActive,
@@ -97,6 +237,7 @@ export function MosaicPortraitCanvas({
     let tiles: MosaicTile[] = [];
     let stars: StarSpeck[] = [];
     let loaded = false;
+    let tunnelPhase = 0;
 
     const pointer = {
       tx: 0,
@@ -109,11 +250,11 @@ export function MosaicPortraitCanvas({
     };
 
     const buildStars = (w: number, h: number) => {
-      stars = Array.from({ length: 130 }, () => ({
+      stars = Array.from({ length: 85 }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: Math.random() * 1.4 + 0.5,
-        alpha: Math.random() * 0.35 + 0.08,
+        r: Math.random() * 1.2 + 0.5,
+        alpha: Math.random() * 0.26 + 0.06,
         speed: Math.random() * 1.3 + 0.35,
         phase: Math.random() * Math.PI * 2,
       }));
@@ -137,7 +278,6 @@ export function MosaicPortraitCanvas({
     img.src = "/images/vijay-portrait-cutout.png";
 
     img.onload = () => {
-      // Structured crisp grid matching reference close-up tile pitch
       const sampleCols = 70;
       const sampleRows = 70;
       const off = document.createElement("canvas");
@@ -170,16 +310,13 @@ export function MosaicPortraitCanvas({
           const ny = row / (sampleRows - 1) - 0.5;
           const rawLum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 
-          // Sculpted chiaroscuro contrast curve so facial geometry pops sharply
           const sculptedLum = Math.pow(Math.max(0, Math.min(1, rawLum)), 1.18);
 
-          // Organic dithered fade along lower shoulders & far edges (matching reference)
           const radial = Math.hypot(nx * 1.12, (ny + 0.05) * 0.94);
           if (ny > 0.25 && rand() < (ny - 0.25) * 2.2) continue;
           if (radial > 0.44 && rand() < (radial - 0.44) * 2.3) continue;
           if (sculptedLum < 0.04 && rand() < 0.45) continue;
 
-          // Crisp monochrome-silver base preserving authentic facial shading
           const baseTone = Math.max(
             24,
             Math.min(252, Math.round(sculptedLum * 245 + 10))
@@ -188,20 +325,17 @@ export function MosaicPortraitCanvas({
           const fg = Math.min(255, Math.round(baseTone * 0.8 + g * 0.2));
           const fb = Math.min(255, Math.round(baseTone * 0.82 + b * 0.18));
 
-          // Micro-thumbnail mosaic accents concentrated on lit facial & shirt highlights
           const isCardTile = sculptedLum > 0.24 && rand() < 0.34;
           const [cardBg, cardFg] =
             MICRO_CARDS[Math.floor(rand() * MICRO_CARDS.length)];
           const cardPattern = Math.floor(rand() * 3) as 0 | 1 | 2;
 
-          // Deep 3D scatter launch coordinates
           const angle = rand() * Math.PI * 2;
           const spread = 0.45 + rand() * 1.3;
           const sx = Math.cos(angle) * spread;
           const sy = Math.sin(angle) * spread * 0.9;
           const sz = (rand() - 0.25) * 980;
 
-          // Outward Z-tunnel flythrough coordinates on clicking BUILD / CREATE
           const outAngle = Math.atan2(ny, nx) + (rand() - 0.5) * 0.6;
           const outDist = 0.7 + rand() * 1.4;
           const wx = nx + Math.cos(outAngle) * outDist;
@@ -224,7 +358,6 @@ export function MosaicPortraitCanvas({
             g: fg,
             b: fb,
             lum: sculptedLum,
-            // Bright tiles fill up to 78% of cell width (leaving crisp black grid seams!)
             sizeFactor: 0.32 + sculptedLum * 0.48,
             delay,
             phase: rand() * Math.PI * 2,
@@ -273,10 +406,56 @@ export function MosaicPortraitCanvas({
       lastFrame = now;
       const elapsedSec = now * 0.001;
 
+      // Pure obsidian base
       ctx.fillStyle = "#050505";
       ctx.fillRect(0, 0, width, height);
 
-      // Subtle background starfield specks
+      const pEase = 1 - Math.exp(-8 * dt);
+      pointer.cx += (pointer.tx - pointer.cx) * pEase;
+      pointer.cy += (pointer.ty - pointer.cy) * pEase;
+
+      const targetWarp = propsRef.current.warpActive ? 1 : 0;
+      propsRef.current.warpProgress +=
+        (targetWarp - propsRef.current.warpProgress) * (1 - Math.exp(-6.5 * dt));
+
+      const flyProgress = reducedMotion ? 0 : propsRef.current.warpProgress;
+
+      // Advance inward square-grid corridor continuously into the screen
+      if (!reducedMotion) {
+        tunnelPhase += dt * (0.62 + flyProgress * 4.2);
+      }
+
+      const isCompact = width < 768;
+      const portraitSize = isCompact
+        ? Math.min(width * 0.86, height * 0.48, 390)
+        : Math.min(width * 0.54, height * 0.66, 560);
+      const centerX = width * 0.5;
+      const centerY = isCompact ? height * 0.34 : height * 0.42;
+
+      const realmLean =
+        propsRef.current.hoverRealm === "dev"
+          ? -0.08
+          : propsRef.current.hoverRealm === "creator"
+          ? 0.08
+          : 0;
+
+      // Layer 1: Moving 3D Square-Grid Corridor + center depth-fog shield
+      drawSquareGridCorridor(
+        ctx,
+        width,
+        height,
+        elapsedSec,
+        tunnelPhase,
+        pointer.cx,
+        pointer.cy,
+        realmLean,
+        centerX,
+        centerY,
+        portraitSize,
+        reducedMotion
+      );
+
+      // Layer 2: Subtle faint dust stars
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
         const twinkle = 0.55 + 0.45 * Math.sin(elapsedSec * s.speed + s.phase);
@@ -289,37 +468,14 @@ export function MosaicPortraitCanvas({
         return;
       }
 
-      const pEase = 1 - Math.exp(-8 * dt);
-      pointer.cx += (pointer.tx - pointer.cx) * pEase;
-      pointer.cy += (pointer.ty - pointer.cy) * pEase;
-
-      const targetWarp = propsRef.current.warpActive ? 1 : 0;
-      propsRef.current.warpProgress +=
-        (targetWarp - propsRef.current.warpProgress) * (1 - Math.exp(-6.5 * dt));
-
-      const flyProgress = reducedMotion ? 0 : propsRef.current.warpProgress;
       const startMs = propsRef.current.startTime || now;
       const assemblyElapsed = reducedMotion
         ? 5
         : Math.max(0, (now - startMs) / 1000);
 
-      // Centered cleanly in upper-middle viewport so left BUILD, right CREATE, and bottom Name/Message breathe
-      const isCompact = width < 768;
-      const portraitSize = isCompact
-        ? Math.min(width * 0.86, height * 0.48, 390)
-        : Math.min(width * 0.54, height * 0.66, 560);
-      const centerX = width * 0.5;
-      const centerY = isCompact ? height * 0.34 : height * 0.42;
       const baseCell = portraitSize / 70;
       const focal = 760;
 
-      // Subtle directional lean when hovering left (BUILD) or right (CREATE) button
-      const realmLean =
-        propsRef.current.hoverRealm === "dev"
-          ? -0.08
-          : propsRef.current.hoverRealm === "creator"
-          ? 0.08
-          : 0;
       const rotY = pointer.cx * 0.13 + realmLean;
       const rotX = -pointer.cy * 0.08;
       const cosY = Math.cos(rotY);
@@ -327,6 +483,7 @@ export function MosaicPortraitCanvas({
       const cosX = Math.cos(rotX);
       const sinX = Math.sin(rotX);
 
+      // Layer 3: Foreground 3D Mosaic Portrait of Vijay
       for (let i = 0; i < tiles.length; i++) {
         const t = tiles[i];
 
@@ -360,7 +517,6 @@ export function MosaicPortraitCanvas({
         let screenX = centerX + rx * persp;
         let screenY = centerY + ry * persp;
 
-        // Subtle interactive mouse displacement ripple
         if (pointer.active && assemble > 0.9 && flyProgress < 0.2) {
           const dx = screenX - pointer.px;
           const dy = screenY - pointer.py;
@@ -393,7 +549,6 @@ export function MosaicPortraitCanvas({
         const py = screenY - half;
 
         if (t.isCardTile && size >= 3.2) {
-          // Crisp micro-thumbnail card tile (base + subtle mini-glyph inside)
           ctx.globalAlpha = alpha * (0.48 + t.lum * 0.5);
           ctx.fillStyle = t.cardBg;
           ctx.fillRect(px, py, size, size);
@@ -432,7 +587,7 @@ export function MosaicPortraitCanvas({
   return (
     <canvas
       ref={canvasRef}
-      aria-label="Interactive 3D mosaic portrait of Vijay Kumar"
+      aria-label="Interactive 3D mosaic portrait of Vijay Kumar inside an animated square-grid corridor"
       className="absolute inset-0 h-full w-full"
     />
   );
