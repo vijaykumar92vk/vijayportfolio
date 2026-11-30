@@ -16,7 +16,8 @@ import { Magnetic } from "@/components/ui/Magnetic";
 
 export function PortraitMosaicLanding() {
   const router = useRouter();
-  const { preloaderDone, setMode, playSfx } = useWorld();
+  const { preloaderDone, setMode, playSfx, startBuildTransition, buildTransitionActive } =
+    useWorld();
 
   const [liveTime, setLiveTime] = useState("--:--");
   const [hoverRealm, setHoverRealm] = useState<"dev" | "creator" | null>(null);
@@ -43,12 +44,18 @@ export function PortraitMosaicLanding() {
   }, []);
 
   const handleNavigateWorld = (target: "dev" | "creator") => {
-    if (warping) return;
+    if (warping || buildTransitionActive) return;
+    if (target === "dev") {
+      // Trigger 3D robot sprinting in from left -> tapping screen once -> pull-in -> /dev
+      playSfx("click");
+      startBuildTransition();
+      return;
+    }
     setWarping(true);
     setMode(target);
-    playSfx(target === "dev" ? "switchDev" : "switchCreator");
+    playSfx("switchCreator");
     window.setTimeout(() => {
-      router.push(target === "dev" ? "/dev" : "/create");
+      router.push("/create");
     }, 380);
   };
 

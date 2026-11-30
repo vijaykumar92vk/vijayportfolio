@@ -15,6 +15,7 @@ import { Navbar } from "@/components/global/Navbar";
 import { CommandPalette } from "@/components/global/CommandPalette";
 import { ResumeModal } from "@/components/global/ResumeModal";
 import { KonamiEasterEgg } from "@/components/global/KonamiEasterEgg";
+import { BuildRobotTransition } from "@/components/global/BuildRobotTransition";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -79,6 +80,7 @@ export default function RootLayout({
             <CommandPalette />
             <ResumeModal />
             <KonamiEasterEgg />
+            <BuildRobotTransition />
             {children}
           </LenisScrollProvider>
         </WorldProvider>

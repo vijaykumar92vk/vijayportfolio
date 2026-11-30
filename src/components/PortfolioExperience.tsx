@@ -9,6 +9,7 @@ import { useWorld } from "@/context/WorldContext";
 import { WorldMode } from "@/data/portfolio";
 import { PortraitMosaicLanding } from "@/components/hero/PortraitMosaicLanding";
 import { DevWorld } from "@/components/dev/DevWorld";
+import { DevRobotStage } from "@/components/dev/DevRobotStage";
 import { CreatorWorld } from "@/components/creator/CreatorWorld";
 import { ScrollTimeline } from "@/components/shared/ScrollTimeline";
 import { TestimonialsMarquee } from "@/components/shared/TestimonialsMarquee";
@@ -47,38 +48,76 @@ export function PortfolioExperience({
       ) : (
         <section
           data-cursor-zone={activeWorld === "dev" ? "code" : "content"}
-          className="relative overflow-hidden border-b border-white/10 pb-14 pt-32"
+          className="relative overflow-hidden border-b border-white/10 pb-12 pt-28 sm:pt-32"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-5">
-              <Link
-                href="/"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-zinc-400 transition-colors hover:border-white/35 hover:text-white"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Back to Gateway
-              </Link>
-            </div>
-            <span
-              className={cn(
-                "inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.22em]",
-                activeWorld === "dev"
-                  ? "border-[#CCFF00]/40 bg-[#CCFF00]/10 text-[#CCFF00]"
-                  : "border-[#FF2E88]/40 bg-[#FF2E88]/10 text-[#FF2E88]"
-              )}
-            >
-              {activeWorld === "dev" ? (
-                <Terminal className="h-3.5 w-3.5" />
-              ) : (
-                <Clapperboard className="h-3.5 w-3.5" />
-              )}
-              {activeWorld === "dev" ? "BUILD // DEVELOPER WORLD" : "CREATE // CREATOR & MOTION WORLD"}
-            </span>
-            <h1 className="mt-4 font-display text-6xl tracking-wider text-white sm:text-8xl">
-              {activeWorld === "dev"
-                ? "ENGINEERED FOR THE WEB."
-                : "DIRECTED FOR IMPACT."}
-            </h1>
+            {activeWorld === "dev" ? (
+              <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+                <div className="lg:col-span-6">
+                  <div className="mb-5">
+                    <Link
+                      href="/"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-zinc-400 transition-colors hover:border-white/35 hover:text-white"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                      Back to Gateway
+                    </Link>
+                  </div>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-[#CCFF00]/40 bg-[#CCFF00]/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#CCFF00]">
+                    <Terminal className="h-3.5 w-3.5" />
+                    BUILD // DEVELOPER WORLD
+                  </span>
+                  <h1 className="mt-4 font-display text-6xl leading-[0.9] tracking-wider text-white sm:text-8xl">
+                    ENGINEERED FOR THE WEB.
+                  </h1>
+                  <p className="mt-4 max-w-lg text-sm leading-relaxed text-zinc-400 sm:text-base">
+                    Full-stack architecture, interactive 60fps web experiments,
+                    real-time tooling, and live open-source shipping — built
+                    with precision.
+                  </p>
+                  <div className="mt-6 flex flex-wrap gap-2">
+                    {[
+                      { label: "Projects", href: "#dev-projects" },
+                      { label: "Interactive Lab", href: "#dev-lab" },
+                      { label: "Skills Orbit", href: "#dev-skills" },
+                      { label: "Live GitHub", href: "#dev-github" },
+                    ].map((pill) => (
+                      <a
+                        key={pill.href}
+                        href={pill.href}
+                        className="rounded-xl border border-white/15 bg-white/[0.03] px-3.5 py-2 font-mono text-xs text-zinc-300 transition-colors hover:border-[#CCFF00]/60 hover:text-[#CCFF00]"
+                      >
+                        {pill.label}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Live 3D Build Robot Standing on Studio Table */}
+                <div className="lg:col-span-6">
+                  <DevRobotStage />
+                </div>
+              </div>
+            ) : (
+              <div>
+                <div className="mb-5">
+                  <Link
+                    href="/"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-zinc-400 transition-colors hover:border-white/35 hover:text-white"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    Back to Gateway
+                  </Link>
+                </div>
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#FF2E88]/40 bg-[#FF2E88]/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#FF2E88]">
+                  <Clapperboard className="h-3.5 w-3.5" />
+                  CREATE // CREATOR &amp; MOTION WORLD
+                </span>
+                <h1 className="mt-4 font-display text-6xl tracking-wider text-white sm:text-8xl">
+                  DIRECTED FOR IMPACT.
+                </h1>
+              </div>
+            )}
           </div>
         </section>
       )}

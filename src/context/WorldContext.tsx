@@ -20,6 +20,7 @@ interface WorldContextValue {
   resumeOpen: boolean;
   konamiActive: boolean;
   preloaderDone: boolean;
+  buildTransitionActive: boolean;
   setMode: (next: WorldMode, options?: { scrollToContent?: boolean }) => void;
   toggleMode: () => void;
   enterWorld: (next: WorldMode) => void;
@@ -28,6 +29,8 @@ interface WorldContextValue {
   setCommandOpen: (open: boolean) => void;
   setResumeOpen: (open: boolean) => void;
   setPreloaderDone: (done: boolean) => void;
+  startBuildTransition: () => void;
+  completeBuildTransition: () => void;
   triggerKonami: () => void;
   dismissKonami: () => void;
 }
@@ -49,6 +52,7 @@ export function WorldProvider({
   const [resumeOpen, setResumeOpen] = useState(false);
   const [konamiActive, setKonamiActive] = useState(false);
   const [preloaderDone, setPreloaderDone] = useState(false);
+  const [buildTransitionActive, setBuildTransitionActive] = useState(false);
 
   // Sync data-world attribute on <html> for instant CSS variable theming
   useEffect(() => {
@@ -132,6 +136,14 @@ export function WorldProvider({
     setKonamiActive(false);
   }, []);
 
+  const startBuildTransition = useCallback(() => {
+    setBuildTransitionActive(true);
+  }, []);
+
+  const completeBuildTransition = useCallback(() => {
+    setBuildTransitionActive(false);
+  }, []);
+
   const value = useMemo<WorldContextValue>(
     () => ({
       mode,
@@ -142,6 +154,7 @@ export function WorldProvider({
       resumeOpen,
       konamiActive,
       preloaderDone,
+      buildTransitionActive,
       setMode,
       toggleMode,
       enterWorld,
@@ -150,6 +163,8 @@ export function WorldProvider({
       setCommandOpen,
       setResumeOpen,
       setPreloaderDone,
+      startBuildTransition,
+      completeBuildTransition,
       triggerKonami,
       dismissKonami,
     }),
@@ -162,11 +177,14 @@ export function WorldProvider({
       resumeOpen,
       konamiActive,
       preloaderDone,
+      buildTransitionActive,
       setMode,
       toggleMode,
       enterWorld,
       toggleSound,
       playSfx,
+      startBuildTransition,
+      completeBuildTransition,
       triggerKonami,
       dismissKonami,
     ]
