@@ -160,6 +160,7 @@ export function DevRobotStage() {
 
     // ================= ROBOT STANDING ON TABLE (y = 0) =================
     const robot = createStudioRobot();
+    robot.root.scale.setScalar(0.84);
     robot.root.position.set(0, 0, 0);
     scene.add(robot.root);
 

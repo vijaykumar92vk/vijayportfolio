@@ -8,11 +8,35 @@ import { useWorld } from "@/context/WorldContext";
 import { createStudioRobot } from "@/lib/createStudioRobot";
 
 /**
- * Full-screen choreographed 3D robot transition triggered when clicking BUILD on `/`:
- * 1. (0.00s -> 1.05s) Robot sprints in from outside the left edge into center screen.
- * 2. (1.05s -> 1.62s) Turns to face viewer, leans forward & taps the screen glass ONCE.
- * 3. (1.62s -> 2.15s) Pull-in camera zoom animation while routing to `/dev`.
- * 4. (2.15s -> 2.55s) Smooth crossfade into `/dev` where the robot stands on the table.
+ * Generates a soft organic luminous glow sprite texture for the 3D portal core.
+ */
+function createPortalGlowTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const g = ctx.createRadialGradient(128, 128, 6, 128, 128, 126);
+    g.addColorStop(0.0, "rgba(255, 255, 255, 0.95)");
+    g.addColorStop(0.22, "rgba(204, 255, 0, 0.45)");
+    g.addColorStop(0.52, "rgba(0, 229, 255, 0.22)");
+    g.addColorStop(0.8, "rgba(10, 20, 28, 0.08)");
+    g.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Choreographed 3D transition triggered when clicking BUILD on the gateway page:
+ * 1. (0.00s -> 1.15s) Compact robot walks briskly in from off-screen left along the bottom edge.
+ * 2. (1.15s -> 1.68s) Stops at bottom-center, turns toward you, and taps the screen glass ONCE.
+ * 3. (1.68s -> 2.65s) Natural 3D dimensional portal blooms open at the tap point and smoothly
+ *    pulls the viewer through swirling depth rings & light motes into `/dev`.
+ * 4. (2.65s -> 3.10s) Seamless soft light handoff into `/dev` where the robot stands on the table.
  */
 export function BuildRobotTransition() {
   const router = useRouter();
@@ -20,13 +44,15 @@ export function BuildRobotTransition() {
     useWorld();
 
   const mountRef = useRef<HTMLDivElement>(null);
-  const [phase, setPhase] = useState<"run" | "tap" | "pullin" | "reveal">("run");
-  const [tapFlash, setTapFlash] = useState(false);
+  const [phase, setPhase] = useState<"walk" | "tap" | "portal" | "emerge">(
+    "walk"
+  );
+  const [tapRipple, setTapRipple] = useState(false);
 
   useEffect(() => {
     if (!buildTransitionActive) {
-      setPhase("run");
-      setTapFlash(false);
+      setPhase("walk");
+      setTapRipple(false);
       return;
     }
 
@@ -43,16 +69,18 @@ export function BuildRobotTransition() {
       return;
     }
 
-    // Pre-fetch `/dev` immediately so route transition is instant
     router.prefetch("/dev");
 
     const width = window.innerWidth;
     const height = window.innerHeight;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 40);
-    camera.position.set(0, 1.45, 6.2);
-    camera.lookAt(0, 1.35, 0);
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 60);
+    // Camera framed so floorY = -1.48 places the compact robot cleanly along the bottom side
+    const baseCamY = 1.05;
+    const baseCamZ = 7.2;
+    camera.position.set(0, baseCamY, baseCamZ);
+    camera.lookAt(0, 0.85, 0);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -66,37 +94,147 @@ export function BuildRobotTransition() {
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
-    // Studio three-point lighting matching the matte render look
+    // Three-point studio lighting
     const hemiLight = new THREE.HemisphereLight(0xf4f7ff, 0x161820, 1.15);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
-    keyLight.position.set(3.5, 5.2, 5.5);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.15);
+    keyLight.position.set(3.4, 5.4, 5.8);
     scene.add(keyLight);
 
-    const rimLeft = new THREE.DirectionalLight(0x60a5fa, 1.3);
-    rimLeft.position.set(-4.5, 3.0, -3.0);
+    const rimLeft = new THREE.DirectionalLight(0x38bdf8, 1.35);
+    rimLeft.position.set(-4.5, 2.8, -3.0);
     scene.add(rimLeft);
 
     const rimRight = new THREE.DirectionalLight(0xf472b6, 1.0);
-    rimRight.position.set(4.5, 2.4, -3.5);
+    rimRight.position.set(4.5, 2.2, -3.5);
     scene.add(rimRight);
 
+    // Compact robot along bottom side of screen
+    const floorY = -1.46;
+    const robotScale = 0.62;
     const robot = createStudioRobot();
-    robot.root.position.set(-6.5, -0.05, 0);
+    robot.root.scale.setScalar(robotScale);
+    const startX = -Math.max(5.8, (width / Math.max(1, height)) * 3.65);
+    robot.root.position.set(startX, floorY, 0);
     scene.add(robot.root);
 
-    // Subtle soft foot contact shadow disc following robot while running
-    const shadowGeo = new THREE.CircleGeometry(0.68, 28);
+    // Soft grounded shadow under compact boots
+    const shadowGeo = new THREE.CircleGeometry(0.45, 24);
     shadowGeo.rotateX(-Math.PI / 2);
     const shadowMat = new THREE.MeshBasicMaterial({
       color: 0x000000,
       transparent: true,
-      opacity: 0.48,
+      opacity: 0.45,
     });
     const footShadow = new THREE.Mesh(shadowGeo, shadowMat);
-    footShadow.position.set(-6.5, 0.01, 0);
+    footShadow.position.set(startX, floorY + 0.01, 0);
     scene.add(footShadow);
+
+    // ================= 3D INTERDIMENSIONAL PORTAL SYSTEM =================
+    const portalGroup = new THREE.Group();
+    portalGroup.position.set(0, 0.55, -2.5);
+    portalGroup.visible = false;
+    scene.add(portalGroup);
+
+    const portalDisposables: { dispose: () => void }[] = [];
+
+    // 1) Soft luminous core halo sprite
+    const glowTex = createPortalGlowTexture();
+    portalDisposables.push(glowTex);
+    const glowSpriteMat = new THREE.SpriteMaterial({
+      map: glowTex,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    portalDisposables.push(glowSpriteMat);
+    const portalGlow = new THREE.Sprite(glowSpriteMat);
+    portalGlow.scale.set(0.1, 0.1, 1);
+    portalGlow.position.z = -10;
+    portalGroup.add(portalGlow);
+
+    // 2) 14 layered 3D dimensional vortex rings extending deep into -Z
+    const portalRings: {
+      mesh: THREE.Mesh;
+      mat: THREE.MeshBasicMaterial;
+      baseZ: number;
+      rotSpeed: number;
+    }[] = [];
+
+    const ringCount = 14;
+    for (let i = 0; i < ringCount; i++) {
+      const radius = 1.65 + i * 0.16;
+      const tube = 0.016 + (i % 3 === 0 ? 0.012 : 0);
+      const geo = new THREE.TorusGeometry(radius, tube, 10, 64);
+      const tint =
+        i % 3 === 0 ? 0xccff00 : i % 3 === 1 ? 0x00e5ff : 0xffffff;
+      const mat = new THREE.MeshBasicMaterial({
+        color: tint,
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      portalDisposables.push(geo, mat);
+      const mesh = new THREE.Mesh(geo, mat);
+      const baseZ = -i * 1.15;
+      mesh.position.z = baseZ;
+      portalGroup.add(mesh);
+      portalRings.push({
+        mesh,
+        mat,
+        baseZ,
+        rotSpeed: (i % 2 === 0 ? 1 : -1) * (0.4 + (i % 4) * 0.25),
+      });
+    }
+
+    // 3) 260 swirling dimensional warp light motes rushing past camera during pull-in
+    const moteCount = 260;
+    const motePositions = new Float32Array(moteCount * 3);
+    const moteColors = new Float32Array(moteCount * 3);
+    const moteMeta: { angle: number; radius: number; z: number; speed: number }[] =
+      [];
+
+    const cLime = new THREE.Color(0xccff00);
+    const cCyan = new THREE.Color(0x00e5ff);
+    const cWhite = new THREE.Color(0xffffff);
+
+    for (let i = 0; i < moteCount; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const radius = 0.65 + Math.random() * 3.8;
+      const z = -Math.random() * 19;
+      const speed = 7 + Math.random() * 10;
+      moteMeta.push({ angle, radius, z, speed });
+
+      motePositions[i * 3] = Math.cos(angle) * radius;
+      motePositions[i * 3 + 1] = Math.sin(angle) * radius;
+      motePositions[i * 3 + 2] = z;
+
+      const pick = i % 3 === 0 ? cLime : i % 3 === 1 ? cCyan : cWhite;
+      moteColors[i * 3] = pick.r;
+      moteColors[i * 3 + 1] = pick.g;
+      moteColors[i * 3 + 2] = pick.b;
+    }
+
+    const moteGeo = new THREE.BufferGeometry();
+    moteGeo.setAttribute(
+      "position",
+      new THREE.BufferAttribute(motePositions, 3)
+    );
+    moteGeo.setAttribute("color", new THREE.BufferAttribute(moteColors, 3));
+    const moteMat = new THREE.PointsMaterial({
+      size: 0.09,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    portalDisposables.push(moteGeo, moteMat);
+    const portalMotes = new THREE.Points(moteGeo, moteMat);
+    portalGroup.add(portalMotes);
 
     const onResize = () => {
       const w = window.innerWidth;
@@ -108,146 +246,198 @@ export function BuildRobotTransition() {
     window.addEventListener("resize", onResize);
 
     const startTime = performance.now();
+    let lastNow = startTime;
     let rafId = 0;
     let tapped = false;
+    let portalStarted = false;
     let routed = false;
-    let pullStarted = false;
-    let revealStarted = false;
+    let emergeStarted = false;
 
     const animate = (now: number) => {
+      const dt = Math.min(0.05, (now - lastNow) / 1000);
+      lastNow = now;
       const t = (now - startTime) / 1000;
 
-      // ---------- PHASE 1: RUN IN FROM LEFT OUTSIDE SCREEN (0.00s -> 1.05s) ----------
-      if (t < 1.05) {
-        const p = Math.min(1, t / 1.05);
-        // Snappy sprint with clean deceleration skid right into center
-        const eased = 1 - Math.pow(1 - p, 2.7);
-        const startX = -Math.max(5.8, (window.innerWidth / window.innerHeight) * 3.6);
-        const currX = startX * (1 - eased);
+      // ---------- PHASE 1: BRISK WALK ALONG BOTTOM FROM LEFT (0.00s -> 1.15s) ----------
+      if (t < 1.15) {
+        const p = Math.min(1, t / 1.15);
+        // Smooth brisk purposeful walk settling cleanly at bottom-center
+        const walkEase = 1 - Math.pow(1 - p, 2.35);
+        const currX = startX * (1 - walkEase);
         robot.root.position.x = currX;
         robot.root.position.z = 0;
         footShadow.position.x = currX;
 
-        // Stride cycle slows cleanly as robot brakes near center
-        const runStrength = Math.max(0, 1 - Math.max(0, (p - 0.78) / 0.22));
-        const stride = t * 15.5;
-        const bounce = Math.abs(Math.sin(stride)) * 0.24 * runStrength;
-        robot.root.position.y = bounce;
+        const walkActive = Math.max(0, 1 - Math.max(0, (p - 0.8) / 0.2));
+        // Brisk walking pace (not a high jump sprint)
+        const stride = t * 13.8;
+        const stepBob = Math.abs(Math.sin(stride)) * 0.08 * walkActive;
+        robot.root.position.y = floorY + stepBob;
 
-        // Turn from running-right (+1.28 rad) smoothly to facing camera (0 rad)
-        const turnP = Math.max(0, Math.min(1, (p - 0.74) / 0.26));
+        // Turn naturally from walking right (+1.22 rad) to facing user (0 rad)
+        const turnP = Math.max(0, Math.min(1, (p - 0.76) / 0.24));
         const turnEase = 1 - Math.pow(1 - turnP, 3);
-        robot.root.rotation.y = 1.28 * (1 - turnEase);
+        robot.root.rotation.y = 1.22 * (1 - turnEase);
 
-        // Lean torso forward while sprinting
-        robot.bodyGroup.rotation.x = 0.24 * runStrength;
-        robot.headGroup.rotation.x = -0.14 * runStrength;
-        robot.headGroup.rotation.y = 0.25 * (1 - turnEase);
+        // Grounded brisk walking posture (subtle lean + natural hip sway)
+        robot.bodyGroup.rotation.x = 0.12 * walkActive;
+        robot.bodyGroup.rotation.z = Math.sin(stride) * 0.055 * walkActive;
+        robot.headGroup.rotation.x = -0.06 * walkActive;
+        robot.headGroup.rotation.y = 0.22 * (1 - turnEase);
 
-        // Alternating energetic legs & opposite arms
-        const legSwing = Math.sin(stride) * 0.85 * runStrength;
+        const legSwing = Math.sin(stride) * 0.68 * walkActive;
         robot.leftLegPivot.rotation.x = legSwing;
         robot.rightLegPivot.rotation.x = -legSwing;
-        robot.leftArmPivot.rotation.x = -legSwing * 0.9;
-        robot.rightArmPivot.rotation.x = legSwing * 0.9;
-        robot.rightForearmPivot.rotation.x = -0.45 * runStrength;
+        robot.leftArmPivot.rotation.x = -legSwing * 0.78;
+        robot.rightArmPivot.rotation.x = legSwing * 0.78;
+        robot.rightForearmPivot.rotation.x = -0.26 * walkActive;
 
-        robot.updateFace("eyes", 0.35 * (1 - turnEase), 0, 0);
+        robot.updateFace("eyes", 0.3 * (1 - turnEase), 0.1, 0);
       }
 
-      // ---------- PHASE 2: LEAN FORWARD & TAP THE SCREEN ONCE (1.05s -> 1.62s) ----------
-      else if (t < 1.62) {
-        const local = t - 1.05; // 0 -> 0.57s
-        const approach = Math.min(1, local / 0.28);
-        const approachEase = 1 - Math.pow(1 - approach, 3);
+      // ---------- PHASE 2: LOOK UP & TAP THE SCREEN ONCE (1.15s -> 1.68s) ----------
+      else if (t < 1.68) {
+        const local = t - 1.15; // 0 -> 0.53s
+        const stepForward = Math.min(1, local / 0.24);
+        const stepEase = 1 - Math.pow(1 - stepForward, 3);
 
         robot.root.position.x = 0;
-        robot.root.position.y = 0;
-        robot.root.position.z = approachEase * 1.9;
+        robot.root.position.y = floorY;
+        robot.root.position.z = stepEase * 2.15;
         robot.root.rotation.y = 0;
-        footShadow.position.set(0, 0.01, robot.root.position.z);
+        footShadow.position.set(0, floorY + 0.01, robot.root.position.z);
 
-        // Reset legs cleanly
-        robot.leftLegPivot.rotation.x *= 0.82;
-        robot.rightLegPivot.rotation.x *= 0.82;
-        robot.leftArmPivot.rotation.x = 0.12 * approachEase;
-        robot.bodyGroup.rotation.x = 0.08 * approachEase;
+        robot.leftLegPivot.rotation.x *= 0.8;
+        robot.rightLegPivot.rotation.x *= 0.8;
+        robot.bodyGroup.rotation.z *= 0.8;
+        robot.bodyGroup.rotation.x = 0.06 * stepEase;
+        robot.leftArmPivot.rotation.x = 0.1 * stepEase;
 
-        // Right arm raises smoothly and pokes forward to TAP the screen glass at local = 0.36s
+        // Right arm reaches smoothly up & forward to tap screen glass once at local = 0.33s
         let armReach = 0;
-        let pokePulse = 0;
-        if (local < 0.36) {
-          const raiseP = local / 0.36;
-          armReach = 1 - Math.pow(1 - raiseP, 3);
+        let tapKick = 0;
+        if (local < 0.33) {
+          const rP = local / 0.33;
+          armReach = 1 - Math.pow(1 - rP, 3);
         } else {
-          // Crisp single tap recoil right after touching glass
-          const recoilP = Math.min(1, (local - 0.36) / 0.21);
-          armReach = 1 - recoilP * 0.35;
-          pokePulse = Math.sin(recoilP * Math.PI) * 0.22;
+          const rec = Math.min(1, (local - 0.33) / 0.2);
+          armReach = 1 - rec * 0.3;
+          tapKick = Math.sin(rec * Math.PI) * 0.2;
         }
 
-        robot.rightArmPivot.rotation.x = -1.55 * armReach - pokePulse;
-        robot.rightArmPivot.rotation.z = -0.22 * armReach;
-        robot.rightForearmPivot.rotation.x = -0.28 * armReach;
-        robot.headGroup.rotation.y = 0.08 * armReach;
-        robot.headGroup.rotation.x = -0.06 * armReach;
+        robot.rightArmPivot.rotation.x = -1.78 * armReach - tapKick;
+        robot.rightArmPivot.rotation.z = -0.18 * armReach;
+        robot.rightForearmPivot.rotation.x = -0.22 * armReach;
+        // Look up toward the viewer/screen while tapping from the bottom
+        robot.headGroup.rotation.x = -0.22 * stepEase;
+        robot.headGroup.rotation.y = 0.06 * armReach;
 
-        // Fire single screen tap impact at t = 1.41s (local = 0.36s)
-        if (!tapped && local >= 0.35) {
+        if (!tapped && local >= 0.32) {
           tapped = true;
           setPhase("tap");
-          setTapFlash(true);
+          setTapRipple(true);
           playSfx("switchDev");
         }
 
-        robot.updateFace(tapped ? "code" : "eyes", 0, 0, local > 0.14 && local < 0.22 ? 1 : 0);
+        robot.updateFace(
+          tapped ? "code" : "eyes",
+          0,
+          -0.25,
+          local > 0.12 && local < 0.19 ? 1 : 0
+        );
 
-        // Micro camera glass recoil right on tap
-        if (tapped && local < 0.48) {
-          const bump = Math.sin(((local - 0.35) / 0.13) * Math.PI) * 0.14;
-          camera.position.z = 6.2 + bump;
+        // Delicate tactile glass recoil on tap
+        if (tapped && local < 0.46) {
+          const bump = Math.sin(((local - 0.32) / 0.14) * Math.PI) * 0.12;
+          camera.position.z = baseCamZ + bump;
         } else {
-          camera.position.z = 6.2;
+          camera.position.z = baseCamZ;
         }
       }
 
-      // ---------- PHASE 3: PULL-IN ZOOM ANIMATION & ROUTE TO /dev (1.62s -> 2.20s) ----------
-      else if (t < 2.2) {
-        if (!pullStarted) {
-          pullStarted = true;
-          setPhase("pullin");
+      // ---------- PHASE 3: NATURAL OTHER-WORLD PORTAL PULL-IN (1.68s -> 2.66s) ----------
+      else if (t < 2.66) {
+        if (!portalStarted) {
+          portalStarted = true;
+          setPhase("portal");
+          portalGroup.visible = true;
         }
-        const pullP = Math.min(1, (t - 1.62) / 0.58);
-        const pullEase = pullP * pullP * (3 - 2 * pullP);
 
-        // Camera smoothly pulls straight into the screen through the tap point
-        camera.position.z = 6.2 - pullEase * 3.1;
-        camera.position.y = 1.45 - pullEase * 0.12;
-        camera.fov = 42 + pullEase * 18;
+        const p = Math.min(1, (t - 1.68) / 0.98);
+        // Natural gravitational acceleration curve: gentle organic bloom -> accelerating pull-through
+        const bloom = 1 - Math.pow(1 - Math.min(1, p / 0.36), 3);
+        const glide = p * p * (3 - 2 * p);
+        const accel = Math.pow(p, 2.2);
+
+        // Camera smoothly glides forward through the 3D dimensional portal with organic dolly-FOV warp
+        camera.position.z = baseCamZ - accel * 8.4;
+        camera.position.y = baseCamY - glide * 0.45;
+        camera.fov = 40 + accel * 34;
+        camera.lookAt(0, 0.55, -8);
         camera.updateProjectionMatrix();
 
-        // Robot lowers arm and leans slightly back into the studio space
-        robot.rightArmPivot.rotation.x *= 0.86;
-        robot.rightArmPivot.rotation.z *= 0.86;
-        robot.bodyGroup.rotation.x *= 0.86;
-        robot.root.position.z = 1.9 * (1 - pullEase * 0.4);
+        // Robot smoothly lowers arm and gets gently carried along into the portal depth
+        robot.rightArmPivot.rotation.x *= 0.88;
+        robot.rightArmPivot.rotation.z *= 0.88;
+        robot.headGroup.rotation.x *= 0.9;
+        robot.root.position.y = floorY + glide * 0.35;
+        robot.root.position.z = 2.15 - accel * 3.4;
+        robot.root.rotation.y = glide * 0.35;
+        footShadow.material.opacity = Math.max(0, 0.45 * (1 - p * 2.2));
         robot.updateFace("code", 0, 0, 0);
 
-        // Navigate seamlessly to `/dev` right at peak pull-in (~1.84s)
-        if (!routed && t >= 1.84) {
+        // Animate 3D dimensional portal rings swirling & rushing smoothly around the camera
+        const portalFadeOut = p > 0.82 ? Math.max(0, 1 - (p - 0.82) / 0.18) : 1;
+        for (let i = 0; i < portalRings.length; i++) {
+          const ring = portalRings[i];
+          const depthProgress = (p * 11.5 + i * 0.4) % ringCount;
+          const zPos = -14 + depthProgress * 1.45;
+          ring.mesh.position.z = zPos;
+          ring.mesh.rotation.z += dt * ring.rotSpeed * (1 + accel * 2.6);
+          const s = 0.25 + bloom * 0.95;
+          ring.mesh.scale.setScalar(s);
+
+          const depthAlpha = Math.max(0, 1 - Math.abs(zPos + 4) / 11);
+          ring.mat.opacity = bloom * depthAlpha * 0.62 * portalFadeOut;
+        }
+
+        // Luminous portal core swells organically as you cross the threshold
+        const glowScale = 2.5 + bloom * 5.2 + accel * 7.5;
+        portalGlow.scale.set(glowScale, glowScale, 1);
+        glowSpriteMat.opacity = bloom * (0.48 + accel * 0.45) * portalFadeOut;
+
+        // Swirling warp motes rush naturally past the lens
+        const posAttr = moteGeo.getAttribute("position") as THREE.BufferAttribute;
+        for (let i = 0; i < moteCount; i++) {
+          const m = moteMeta[i];
+          m.angle += dt * (0.65 + accel * 1.6);
+          m.z += dt * m.speed * (0.55 + accel * 2.8);
+          if (m.z > 6) m.z -= 21;
+          posAttr.setXYZ(
+            i,
+            Math.cos(m.angle) * m.radius * (0.6 + bloom * 0.55),
+            Math.sin(m.angle) * m.radius * (0.6 + bloom * 0.55),
+            m.z
+          );
+        }
+        posAttr.needsUpdate = true;
+        moteMat.opacity = bloom * 0.85 * portalFadeOut;
+
+        // Route into `/dev` seamlessly right as we cross the bright portal threshold
+        if (!routed && t >= 2.28) {
           routed = true;
           setMode("dev");
           router.push("/dev");
         }
       }
 
-      // ---------- PHASE 4: CROSSFADE REVEAL OF /dev WITH ROBOT ON TABLE (2.20s -> 2.65s) ----------
+      // ---------- PHASE 4: ORGANIC EMERGENCE ONTO /dev BUILD WORLD (2.66s -> 3.12s) ----------
       else {
-        if (!revealStarted) {
-          revealStarted = true;
-          setPhase("reveal");
+        if (!emergeStarted) {
+          emergeStarted = true;
+          setPhase("emerge");
         }
-        if (t >= 2.68) {
+        if (t >= 3.14) {
           completeBuildTransition();
           return;
         }
@@ -265,6 +455,7 @@ export function BuildRobotTransition() {
       robot.dispose();
       shadowGeo.dispose();
       shadowMat.dispose();
+      portalDisposables.forEach((d) => d.dispose());
       renderer.dispose();
       container.innerHTML = "";
     };
@@ -276,83 +467,74 @@ export function BuildRobotTransition() {
         <motion.div
           key="build-robot-transition"
           initial={{ opacity: 1 }}
-          animate={{
-            opacity: phase === "reveal" ? 0 : 1,
-          }}
+          animate={{ opacity: phase === "emerge" ? 0 : 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
           className="pointer-events-auto fixed inset-0 z-[92] overflow-hidden"
         >
-          {/* Subtle dim backdrop that pulls inward into dark obsidian during pull-in */}
+          {/* Soft dark dimensional vignette that deepens organically as the portal opens */}
           <motion.div
             animate={{
               opacity:
-                phase === "pullin" || phase === "reveal"
-                  ? 0.98
+                phase === "portal" || phase === "emerge"
+                  ? 0.96
                   : phase === "tap"
-                  ? 0.45
-                  : 0.25,
-              scale: phase === "pullin" ? 1.12 : 1,
+                  ? 0.34
+                  : 0.14,
             }}
-            transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-0 bg-[#050505]"
-          />
-
-          {/* Pull-in radial portal ring zooming inward right after screen tap */}
-          <AnimatePresence>
-            {phase === "pullin" && (
-              <motion.div
-                key="pullin-aperture"
-                initial={{ scale: 2.2, opacity: 0 }}
-                animate={{ scale: 0.15, opacity: [0, 0.85, 0] }}
-                transition={{ duration: 0.56, ease: [0.65, 0, 0.35, 1] }}
-                className="pointer-events-none absolute left-1/2 top-1/2 h-[85vmax] w-[85vmax] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/50 shadow-[0_0_90px_rgba(255,255,255,0.22)]"
-              />
-            )}
-          </AnimatePresence>
-
-          {/* 3D WebGL Robot Canvas */}
-          <motion.div
-            ref={mountRef}
-            animate={{
-              scale: phase === "pullin" ? 1.18 : 1,
-              opacity: phase === "pullin" ? 0.18 : 1,
+            style={{
+              background:
+                phase === "portal" || phase === "emerge"
+                  ? "radial-gradient(circle at 50% 52%, rgba(8, 18, 22, 0.78) 0%, rgba(5, 5, 5, 0.98) 70%)"
+                  : "radial-gradient(circle at 50% 65%, rgba(5, 5, 5, 0.15) 0%, rgba(5, 5, 5, 0.65) 100%)",
             }}
-            transition={{ duration: 0.52, ease: [0.65, 0, 0.35, 1] }}
-            className="absolute inset-0 h-full w-full"
           />
 
-          {/* Single Screen Tap Glass Ripple Effect */}
+          {/* 3D WebGL Compact Robot + Interdimensional Portal Canvas */}
+          <div ref={mountRef} className="absolute inset-0 h-full w-full" />
+
+          {/* Single Screen-Tap Glass Ripple right at lower-center hand tap point */}
           <AnimatePresence>
-            {tapFlash && (
-              <div className="pointer-events-none absolute left-[54%] top-[48%] -translate-x-1/2 -translate-y-1/2">
+            {tapRipple && (
+              <div className="pointer-events-none absolute left-[52%] top-[68%] -translate-x-1/2 -translate-y-1/2">
                 <motion.div
-                  initial={{ scale: 0.1, opacity: 0.95 }}
-                  animate={{ scale: 4.2, opacity: 0 }}
-                  transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
-                  className="h-24 w-24 rounded-full border-2 border-white"
+                  initial={{ scale: 0.12, opacity: 0.9 }}
+                  animate={{ scale: 3.4, opacity: 0 }}
+                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                  className="h-20 w-20 rounded-full border border-white/90"
                 />
                 <motion.div
-                  initial={{ scale: 0.1, opacity: 0.65 }}
-                  animate={{ scale: 2.4, opacity: 0 }}
+                  initial={{ scale: 0.12, opacity: 0.6 }}
+                  animate={{ scale: 2.2, opacity: 0 }}
                   transition={{
-                    duration: 0.45,
-                    delay: 0.05,
+                    duration: 0.5,
+                    delay: 0.06,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="absolute inset-0 rounded-full border border-white/70"
+                  className="absolute inset-0 rounded-full border border-[#00E5FF]/70"
                 />
               </div>
             )}
           </AnimatePresence>
 
-          {/* Minimal status caption */}
-          <div className="pointer-events-none absolute bottom-10 left-1/2 -translate-x-1/2 font-mono text-[11px] uppercase tracking-[0.28em] text-zinc-400">
-            {phase === "run" && "> INCOMING // BUILD_UNIT"}
-            {phase === "tap" && "> TAP DETECTED // OPENING BUILD WORLD"}
-            {(phase === "pullin" || phase === "reveal") &&
-              "> ENTERING // BUILD_ENVIRONMENT"}
-          </div>
+          {/* Soft atmospheric light bloom right at portal threshold handoff */}
+          <AnimatePresence>
+            {phase === "portal" && (
+              <motion.div
+                key="portal-bloom"
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: [0, 0.22, 0.42, 0], scale: [0.6, 1.15, 1.9, 2.3] }}
+                transition={{ duration: 0.98, ease: [0.22, 1, 0.36, 1] }}
+                className="pointer-events-none absolute left-1/2 top-1/2 h-[65vmax] w-[65vmax] -translate-x-1/2 -translate-y-1/2 rounded-full"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(255,255,255,0.55) 0%, rgba(0,229,255,0.28) 32%, rgba(204,255,0,0.14) 55%, transparent 74%)",
+                }}
+              />
+            )}
+          </AnimatePresence>
         </motion.div>
       )}
     </AnimatePresence>
