@@ -2,9 +2,9 @@
 
 import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { X, Printer, Mail, Github, MapPin } from "lucide-react";
+import { X, Printer, Mail, Github, MapPin, GraduationCap } from "lucide-react";
 import { useWorld } from "@/context/WorldContext";
-import { SITE_CONFIG } from "@/data/portfolio";
+import { ACHIEVEMENTS, SITE_CONFIG } from "@/data/portfolio";
 
 export function ResumeModal() {
   const { resumeOpen, setResumeOpen, mode } = useWorld();
@@ -87,15 +87,50 @@ export function ResumeModal() {
                   Profile
                 </h4>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-300">
-                  {SITE_CONFIG.resume.summary}
+                  {SITE_CONFIG.positioningStatement}
                 </p>
               </div>
 
               <div>
-                <h4 className="font-mono text-xs uppercase tracking-widest text-zinc-500">
-                  Experience
+                <h4 className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-zinc-500">
+                  <GraduationCap className="h-3.5 w-3.5" />
+                  Education
                 </h4>
-                <div className="mt-3 space-y-5">
+                <div className="mt-3 space-y-3">
+                  {SITE_CONFIG.resume.education.map((edu) => (
+                    <div
+                      key={edu.degree}
+                      className="rounded-2xl border border-white/10 bg-white/[0.02] p-4"
+                    >
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <h5 className="font-semibold text-white">
+                          {edu.degree}
+                        </h5>
+                        <span className="font-mono text-xs text-zinc-400">
+                          {edu.period}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-zinc-400">
+                        {edu.institution}
+                      </p>
+                      <ul className="mt-2.5 space-y-1 text-xs text-zinc-300">
+                        {edu.highlights.map((h) => (
+                          <li key={h} className="flex gap-2">
+                            <span className="text-[#00E5FF]">▹</span>
+                            <span>{h}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <h4 className="font-mono text-xs uppercase tracking-widest text-zinc-500">
+                  Leadership &amp; Creator Experience
+                </h4>
+                <div className="mt-3 space-y-4">
                   {SITE_CONFIG.resume.experience.map((exp) => (
                     <div
                       key={exp.role}
@@ -108,7 +143,7 @@ export function ResumeModal() {
                         </span>
                       </div>
                       <p className="text-xs text-zinc-400">{exp.org}</p>
-                      <ul className="mt-3 space-y-1.5 text-sm text-zinc-300">
+                      <ul className="mt-2.5 space-y-1.5 text-xs text-zinc-300">
                         {exp.bullets.map((b) => (
                           <li key={b} className="flex gap-2">
                             <span className="text-[#CCFF00]">▹</span>
@@ -121,19 +156,53 @@ export function ResumeModal() {
                 </div>
               </div>
 
-              <div>
-                <h4 className="font-mono text-xs uppercase tracking-widest text-zinc-500">
-                  Dual-World Arsenal
-                </h4>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {SITE_CONFIG.resume.coreStack.map((item) => (
-                    <span
-                      key={item}
-                      className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-xs text-zinc-200"
-                    >
-                      {item}
-                    </span>
-                  ))}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <h4 className="font-mono text-xs uppercase tracking-widest text-zinc-500">
+                    Technical Stack (Tiered)
+                  </h4>
+                  <div className="mt-2.5 space-y-1.5">
+                    {SITE_CONFIG.resume.technicalStack.map((item) => (
+                      <div
+                        key={item.name}
+                        className="flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 font-mono text-[11px]"
+                      >
+                        <span className="text-zinc-200">{item.name}</span>
+                        <span className="text-[10px] text-zinc-400">
+                          {item.level}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="font-mono text-xs uppercase tracking-widest text-zinc-500">
+                    Creative Stack &amp; Awards
+                  </h4>
+                  <div className="mt-2.5 space-y-1.5">
+                    {SITE_CONFIG.resume.creativeStack.map((item) => (
+                      <div
+                        key={item.name}
+                        className="flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 font-mono text-[11px]"
+                      >
+                        <span className="text-zinc-200">{item.name}</span>
+                        <span className="text-[10px] text-zinc-400">
+                          {item.level}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {ACHIEVEMENTS.map((a) => (
+                      <span
+                        key={a.id}
+                        className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-zinc-300"
+                      >
+                        {a.title}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>

@@ -65,21 +65,23 @@ export function PortfolioExperience({
                   </div>
                   <span className="inline-flex items-center gap-2 rounded-full border border-[#CCFF00]/40 bg-[#CCFF00]/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#CCFF00]">
                     <Terminal className="h-3.5 w-3.5" />
-                    BUILD // DEVELOPER WORLD
+                    BUILD // B.TECH CSE (AI &amp; ML) · NIAT × YENEPOYA
                   </span>
                   <h1 className="mt-4 font-display text-6xl leading-[0.9] tracking-wider text-white sm:text-8xl">
                     ENGINEERED FOR THE WEB.
                   </h1>
                   <p className="mt-4 max-w-lg text-sm leading-relaxed text-zinc-400 sm:text-base">
-                    Full-stack architecture, interactive 60fps web experiments,
-                    real-time tooling, and live open-source shipping — built
-                    with precision.
+                    2nd-year Computer Science Engineering (AI &amp; ML) student
+                    building practical full-stack web apps, strengthening C++
+                    &amp; DSA, and exploring Remotion programmatic video &amp;
+                    AI editing automation.
                   </p>
                   <div className="mt-6 flex flex-wrap gap-2">
                     {[
                       { label: "Projects", href: "#dev-projects" },
+                      { label: "Skills Stack", href: "#dev-skills" },
+                      { label: "Exploring & Goals", href: "#dev-exploring" },
                       { label: "Interactive Lab", href: "#dev-lab" },
-                      { label: "Skills Orbit", href: "#dev-skills" },
                       { label: "Live GitHub", href: "#dev-github" },
                     ].map((pill) => (
                       <a
@@ -111,11 +113,34 @@ export function PortfolioExperience({
                 </div>
                 <span className="inline-flex items-center gap-2 rounded-full border border-[#FF2E88]/40 bg-[#FF2E88]/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#FF2E88]">
                   <Clapperboard className="h-3.5 w-3.5" />
-                  CREATE // CREATOR &amp; MOTION WORLD
+                  CREATE // CONTENT CREATOR · VP, NIAT MEDIA CLUB
                 </span>
                 <h1 className="mt-4 font-display text-6xl tracking-wider text-white sm:text-8xl">
-                  DIRECTED FOR IMPACT.
+                  STORIES IN MOTION.
                 </h1>
+                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+                  Visual storyteller, travel filmmaker, video editor &amp; GRIT
+                  Award 2026 recipient crafting travel films, college life
+                  series, campus event productions, thumbnails, and motion
+                  experiments.
+                </p>
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {[
+                    { label: "Showreel", href: "#creator-showreel" },
+                    { label: "Creative Projects", href: "#creator-videos" },
+                    { label: "Thumbnails", href: "#creator-thumbnails" },
+                    { label: "Reels Deck", href: "#creator-reels" },
+                    { label: "Media Club & Awards", href: "#creator-leadership" },
+                  ].map((pill) => (
+                    <a
+                      key={pill.href}
+                      href={pill.href}
+                      className="rounded-xl border border-white/15 bg-white/[0.03] px-3.5 py-2 font-mono text-xs text-zinc-300 transition-colors hover:border-[#FF2E88]/60 hover:text-[#FF2E88]"
+                    >
+                      {pill.label}
+                    </a>
+                  ))}
+                </div>
               </div>
             )}
           </div>

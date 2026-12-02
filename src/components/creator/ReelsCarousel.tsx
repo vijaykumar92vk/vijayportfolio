@@ -5,14 +5,11 @@ import { motion } from "framer-motion";
 import {
   ChevronLeft,
   ChevronRight,
-  Heart,
-  Share2,
-  Eye,
   Smartphone,
   Play,
   Pause,
 } from "lucide-react";
-import { VERTICAL_REELS } from "@/data/portfolio";
+import { SITE_CONFIG, VERTICAL_REELS } from "@/data/portfolio";
 import { useWorld } from "@/context/WorldContext";
 import { cn } from "@/lib/utils";
 
@@ -52,10 +49,7 @@ export function ReelsCarousel() {
     setActiveIndex((i) => (i + 1) % VERTICAL_REELS.length);
   };
 
-  const activeBeat = Math.min(
-    3,
-    Math.floor((progress / 100) * 4)
-  );
+  const activeBeat = Math.min(3, Math.floor((progress / 100) * 4));
 
   return (
     <section id="creator-reels" className="relative py-20 sm:py-24">
@@ -64,11 +58,11 @@ export function ReelsCarousel() {
           <div>
             <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-[#FF6B35]">
               <Smartphone className="h-4 w-4" />
-              04 // VERTICAL REELS &amp; SHORTS
+              04 // VERTICAL REELS &amp; SHORTS ({SITE_CONFIG.instagramHandle})
             </span>
             <h2 className="mt-2 font-display text-5xl tracking-wider text-white sm:text-6xl">
-              9:16 SCROLL{" "}
-              <span className="text-[#FF2E88]">STOPPERS.</span>
+              9:16 STORIES &amp;{" "}
+              <span className="text-[#FF2E88]">REELS DECK.</span>
             </h2>
           </div>
 
@@ -92,7 +86,6 @@ export function ReelsCarousel() {
           </div>
         </div>
 
-        {/* Interactive Draggable / Swipeable Deck */}
         <motion.div
           drag="x"
           dragConstraints={{ left: 0, right: 0 }}
@@ -101,8 +94,6 @@ export function ReelsCarousel() {
             if (info.offset.x < -55) goNext();
             else if (info.offset.x > 55) goPrev();
           }}
-          data-cursor="drag"
-          data-cursor-text="SWIPE"
           className="grid grid-cols-1 items-center gap-5 md:grid-cols-3"
         >
           {[-1, 0, 1].map((offset) => {
@@ -137,14 +128,17 @@ export function ReelsCarousel() {
                     : "hidden border-white/10 md:block"
                 )}
               >
-                {/* Background art with slow zoom when active */}
                 <motion.img
                   src={reel.thumbnail}
                   alt={reel.title}
                   animate={{
                     scale: isCenter && playing ? [1.02, 1.12, 1.02] : 1.02,
                   }}
-                  transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+                  transition={{
+                    duration: 9,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
                   className="h-full w-full object-cover"
                 />
                 <div
@@ -178,20 +172,25 @@ export function ReelsCarousel() {
                   })}
                 </div>
 
-                {/* Top Platform Badge & Play toggle */}
-                <div className="absolute inset-x-4 top-8 z-20 flex items-center justify-between">
+                {/* Top Platform & Status Badge */}
+                <div className="absolute inset-x-4 top-8 z-20 flex items-center justify-between gap-2">
                   <span className="rounded-full bg-black/65 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-white backdrop-blur-md">
                     {reel.platform} · {reel.duration}
                   </span>
-                  {isCenter && (
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-md">
-                      {playing ? (
-                        <Pause className="h-3.5 w-3.5" />
-                      ) : (
-                        <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
-                      )}
+                  <div className="flex items-center gap-1.5">
+                    <span className="rounded-full border border-white/20 bg-black/60 px-2 py-0.5 font-mono text-[9px] uppercase text-zinc-200">
+                      {reel.status}
                     </span>
-                  )}
+                    {isCenter && (
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-md">
+                        {playing ? (
+                          <Pause className="h-3.5 w-3.5" />
+                        ) : (
+                          <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+                        )}
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 {/* Center Active Beat Pill */}
@@ -206,33 +205,16 @@ export function ReelsCarousel() {
                   </div>
                 )}
 
-                {/* Right Social Metrics Rail */}
-                <div className="absolute bottom-24 right-3.5 z-20 flex flex-col items-center gap-3.5 text-white">
-                  <div className="flex flex-col items-center">
-                    <Eye className="h-4 w-4 text-[#FF6B35]" />
-                    <span className="mt-0.5 font-mono text-[10px]">
-                      {reel.views}
-                    </span>
-                  </div>
-                  <div className="flex flex-col items-center">
-                    <Heart className="h-4 w-4 fill-[#FF2E88] text-[#FF2E88]" />
-                    <span className="mt-0.5 font-mono text-[10px]">
-                      {reel.likes}
-                    </span>
-                  </div>
-                  <div className="flex flex-col items-center">
-                    <Share2 className="h-4 w-4 text-zinc-200" />
-                    <span className="mt-0.5 font-mono text-[10px]">
-                      {reel.shares}
-                    </span>
-                  </div>
-                </div>
-
                 {/* Bottom Caption */}
-                <div className="absolute inset-x-4 bottom-5 z-20 pr-10">
-                  <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF2E88]">
-                    @vijaykumar92vk
-                  </p>
+                <div className="absolute inset-x-4 bottom-5 z-20">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF2E88]">
+                      {SITE_CONFIG.instagramHandle}
+                    </p>
+                    <span className="font-mono text-[10px] text-zinc-300">
+                      {reel.categoryTag}
+                    </span>
+                  </div>
                   <p className="mt-1 line-clamp-2 text-xs leading-snug text-zinc-200">
                     {reel.hook}
                   </p>
@@ -242,7 +224,6 @@ export function ReelsCarousel() {
           })}
         </motion.div>
 
-        {/* Dot indicators */}
         <div className="mt-8 flex items-center justify-center gap-2">
           {VERTICAL_REELS.map((r, i) => (
             <button

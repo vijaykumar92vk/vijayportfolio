@@ -55,16 +55,18 @@ export function Navbar() {
     mode === "dev"
       ? [
           { label: "Projects", href: "#dev-projects" },
-          { label: "Lab", href: "#dev-lab" },
           { label: "Skills", href: "#dev-skills" },
+          { label: "Exploring", href: "#dev-exploring" },
+          { label: "Lab", href: "#dev-lab" },
           { label: "GitHub", href: "#dev-github" },
           { label: "Journey", href: "#timeline" },
         ]
       : [
           { label: "Showreel", href: "#creator-showreel" },
-          { label: "Videos", href: "#creator-videos" },
+          { label: "Projects", href: "#creator-videos" },
           { label: "Thumbnails", href: "#creator-thumbnails" },
           { label: "Reels", href: "#creator-reels" },
+          { label: "Media Club", href: "#creator-leadership" },
           { label: "Journey", href: "#timeline" },
         ];
 

@@ -3,8 +3,9 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { BentoProjects } from "@/components/dev/BentoProjects";
-import { LabSection } from "@/components/dev/LabSection";
 import { SkillsOrbit } from "@/components/dev/SkillsOrbit";
+import { ExploringAndGoals } from "@/components/dev/ExploringAndGoals";
+import { LabSection } from "@/components/dev/LabSection";
 import { GitHubActivity } from "@/components/dev/GitHubActivity";
 
 export function DevWorld() {
@@ -19,8 +20,9 @@ export function DevWorld() {
       className="relative bg-dev-grid"
     >
       <BentoProjects />
-      <LabSection />
       <SkillsOrbit />
+      <ExploringAndGoals />
+      <LabSection />
       <GitHubActivity />
     </motion.div>
   );

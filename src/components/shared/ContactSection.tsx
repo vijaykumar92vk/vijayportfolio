@@ -15,6 +15,7 @@ import {
   Sparkles,
   Github,
   Youtube,
+  Instagram,
   Linkedin,
   Mail,
 } from "lucide-react";
@@ -33,7 +34,7 @@ export function ContactSection() {
   // Multi-step interactive brief form state
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [track, setTrack] = useState<TrackChoice>("both");
-  const [budget, setBudget] = useState("$2k – $5k");
+  const [engagement, setEngagement] = useState("Internship / Role");
   const [brief, setBrief] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -121,9 +122,7 @@ export function ContactSection() {
                 <span className={accentText}>or create</span> something iconic?
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-zinc-400 sm:text-base">
-                Whether you need a blazing-fast Next.js product, an interactive
-                launch experience, or a high-retention YouTube &amp; motion
-                pipeline — let&apos;s ship it.
+                {SITE_CONFIG.positioningStatement}
               </p>
 
               {/* Magnetic Quick Copy Email Button */}
@@ -178,6 +177,7 @@ export function ContactSection() {
                 {[
                   { label: "GitHub", href: SITE_CONFIG.socials.github, icon: Github },
                   { label: "YouTube", href: SITE_CONFIG.socials.youtube, icon: Youtube },
+                  { label: "Instagram", href: SITE_CONFIG.socials.instagram, icon: Instagram },
                   { label: "LinkedIn", href: SITE_CONFIG.socials.linkedin, icon: Linkedin },
                   { label: "Email", href: `mailto:${SITE_CONFIG.email}`, icon: Mail },
                 ].map((s) => {
@@ -253,8 +253,8 @@ export function ContactSection() {
                   </h3>
                   <p className="mx-auto mt-2 max-w-md text-sm text-zinc-400">
                     Your <span className="uppercase text-white">{track}</span>{" "}
-                    inquiry ({budget}) is queued. Expect a reply at{" "}
-                    <span className="text-white">{email}</span> within 24 hours.
+                    inquiry ({engagement}) is queued. Expect a reply at{" "}
+                    <span className="text-white">{email}</span> soon.
                   </p>
                   <button
                     type="button"
@@ -363,31 +363,34 @@ export function ContactSection() {
                       >
                         <div>
                           <label className="block font-mono text-xs uppercase tracking-wider text-zinc-400">
-                            Estimated Budget
+                            Collaboration Type
                           </label>
                           <div className="mt-2.5 flex flex-wrap gap-2">
-                            {["< $2k", "$2k – $5k", "$5k – $12k", "$12k+"].map(
-                              (b) => (
-                                <button
-                                  key={b}
-                                  type="button"
-                                  onClick={() => {
-                                    playSfx("click");
-                                    setBudget(b);
-                                  }}
-                                  className={cn(
-                                    "rounded-xl border px-3.5 py-2 font-mono text-xs transition-colors",
-                                    budget === b
-                                      ? mode === "dev"
-                                        ? "border-[#CCFF00] bg-[#CCFF00] font-bold text-black"
-                                        : "border-[#FF2E88] bg-[#FF2E88] font-bold text-white"
-                                      : "border-white/10 bg-white/[0.03] text-zinc-300 hover:border-white/25"
-                                  )}
-                                >
-                                  {b}
-                                </button>
-                              )
-                            )}
+                            {[
+                              "Internship / Role",
+                              "Web / Tech Project",
+                              "Video / Reels Collab",
+                              "Event / Media",
+                            ].map((opt) => (
+                              <button
+                                key={opt}
+                                type="button"
+                                onClick={() => {
+                                  playSfx("click");
+                                  setEngagement(opt);
+                                }}
+                                className={cn(
+                                  "rounded-xl border px-3.5 py-2 font-mono text-xs transition-colors",
+                                  engagement === opt
+                                    ? mode === "dev"
+                                      ? "border-[#CCFF00] bg-[#CCFF00] font-bold text-black"
+                                      : "border-[#FF2E88] bg-[#FF2E88] font-bold text-white"
+                                    : "border-white/10 bg-white/[0.03] text-zinc-300 hover:border-white/25"
+                                )}
+                              >
+                                {opt}
+                              </button>
+                            ))}
                           </div>
                         </div>
 
@@ -483,7 +486,7 @@ export function ContactSection() {
                         <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 font-mono text-xs text-zinc-400">
                           Summary:{" "}
                           <span className="uppercase text-white">{track}</span>{" "}
-                          · <span className="text-white">{budget}</span>
+                          · <span className="text-white">{engagement}</span>
                         </div>
 
                         <div className="flex items-center justify-between pt-2">

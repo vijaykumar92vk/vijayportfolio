@@ -135,12 +135,12 @@ export function ShowreelPlayer() {
           </p>
           <h3 className="mt-2 font-display text-4xl tracking-wider text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.85)] sm:text-6xl lg:text-7xl">
             {chapterIndex === 0
-              ? "MOTION THAT COMMANDS ATTENTION"
+              ? "SOLO ROADS & CINEMATIC TRAVEL"
               : chapterIndex === 1
-              ? "PRECISION KEYFRAMES & 3D DEPTH"
+              ? "ENGINEERING LIFE & STORIES"
               : chapterIndex === 2
-              ? "STORIES ENGINEERED FOR RETENTION"
-              : "BUILT FOR MODERN CREATORS"}
+              ? "NIAT MEDIA CLUB & CAMPUS EVENTS"
+              : "MOTION GRAPHICS & REMOTION LAB"}
           </h3>
           <p className="mt-2 text-xs text-zinc-300 sm:text-sm">
             {activeChapter.scene}

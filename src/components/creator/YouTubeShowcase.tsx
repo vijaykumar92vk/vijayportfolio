@@ -3,35 +3,45 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { Eye, Clock, Play, Sparkles, X, TrendingUp } from "lucide-react";
-import { CREATOR_VIDEOS, CreatorVideo } from "@/data/portfolio";
+import { Film, Play, Sparkles, X, CheckCircle2 } from "lucide-react";
+import {
+  CREATOR_PROJECTS,
+  CreatorProject,
+  ProjectStatus,
+} from "@/data/portfolio";
 import { useWorld } from "@/context/WorldContext";
 import { cn } from "@/lib/utils";
 
 const CATEGORIES = [
   "All",
-  "Cinematography",
-  "Tech Breakdown",
-  "Motion Design",
-  "Client Edit",
+  "Travel Film",
+  "Content Series",
+  "Event Media",
+  "Motion & Design",
 ] as const;
 
+const STATUS_BADGE: Record<ProjectStatus, string> = {
+  Completed: "border-emerald-400/40 bg-emerald-400/15 text-emerald-300",
+  Ongoing: "border-[#FF6B35]/45 bg-[#FF6B35]/15 text-[#FF6B35]",
+  Experimental: "border-[#FF2E88]/45 bg-[#FF2E88]/15 text-[#FF2E88]",
+};
+
 function ScrubVideoCard({
-  video,
+  project,
   onSelect,
 }: {
-  video: CreatorVideo;
-  onSelect: (v: CreatorVideo) => void;
+  project: CreatorProject;
+  onSelect: (p: CreatorProject) => void;
 }) {
   const { playSfx } = useWorld();
   const [scrubProgress, setScrubProgress] = useState(0);
   const [hovering, setHovering] = useState(false);
 
   const sceneIdx = Math.min(
-    video.scenes.length - 1,
-    Math.floor(scrubProgress * video.scenes.length)
+    project.scenes.length - 1,
+    Math.floor(scrubProgress * project.scenes.length)
   );
-  const activeScene = video.scenes[sceneIdx];
+  const activeScene = project.scenes[sceneIdx];
 
   return (
     <motion.article
@@ -41,7 +51,7 @@ function ScrubVideoCard({
       viewport={{ once: true, amount: 0.2 }}
       onClick={() => {
         playSfx("click");
-        onSelect(video);
+        onSelect(project);
       }}
       onMouseEnter={() => {
         setHovering(true);
@@ -59,23 +69,21 @@ function ScrubVideoCard({
         );
         setScrubProgress(ratio);
       }}
-      data-cursor="video"
-      data-cursor-text="WATCH"
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          onSelect(video);
+          onSelect(project);
         }
       }}
       className="group cursor-pointer overflow-hidden rounded-3xl border border-white/10 bg-[#120D10]/90 transition-all duration-300 hover:border-[#FF2E88]/45"
     >
-      {/* Interactive Hover-Scrubbing Thumbnail */}
+      {/* Interactive Hover-Scrubbing Preview */}
       <div className="relative aspect-video w-full overflow-hidden bg-black">
         <Image
-          src={video.thumbnail}
-          alt={video.title}
+          src={project.thumbnail}
+          alt={project.title}
           fill
           sizes="(max-width: 768px) 100vw, 50vw"
           style={{
@@ -86,7 +94,6 @@ function ScrubVideoCard({
           className="object-cover transition-transform duration-200 ease-out"
         />
 
-        {/* Scene Tint Overlay while Scrubbing */}
         <div
           className={cn(
             "absolute inset-0 bg-gradient-to-t transition-opacity duration-200",
@@ -96,20 +103,25 @@ function ScrubVideoCard({
         />
 
         {/* Top badges */}
-        <div className="absolute left-3 right-3 top-3 flex items-center justify-between">
+        <div className="absolute left-3 right-3 top-3 flex items-center justify-between gap-2">
           <span className="rounded-full border border-white/15 bg-black/70 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-white backdrop-blur-md">
-            {video.category}
+            {project.category}
           </span>
-          <span className="rounded-md bg-black/80 px-2 py-0.5 font-mono text-[11px] font-semibold text-white">
-            {hovering ? activeScene.time : video.duration}
+          <span
+            className={cn(
+              "rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider backdrop-blur-md",
+              STATUS_BADGE[project.status]
+            )}
+          >
+            {project.status}
           </span>
         </div>
 
-        {/* Live Scrub Preview Label */}
+        {/* Live Scrub Scene Readout */}
         {hovering && (
           <div className="absolute bottom-4 left-3 right-3 z-10 rounded-xl border border-white/15 bg-black/75 p-2.5 backdrop-blur-md">
             <div className="flex items-center justify-between font-mono text-[10px] text-[#FF6B35]">
-              <span>PREVIEWING SCENE 0{sceneIdx + 1}/04</span>
+              <span>SCENE 0{sceneIdx + 1}/04</span>
               <span>{activeScene.label}</span>
             </div>
             <p className="mt-0.5 truncate text-xs text-zinc-200">
@@ -118,7 +130,6 @@ function ScrubVideoCard({
           </div>
         )}
 
-        {/* Scrub bar along bottom edge */}
         <div className="absolute inset-x-0 bottom-0 h-1 bg-white/15">
           <div
             style={{ width: `${hovering ? scrubProgress * 100 : 0}%` }}
@@ -131,28 +142,22 @@ function ScrubVideoCard({
       <div className="p-5">
         <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-zinc-400">
           <span className="flex items-center gap-1 text-white">
-            <Eye className="h-3.5 w-3.5 text-[#FF2E88]" />
-            {video.views} views
+            <Film className="h-3.5 w-3.5 text-[#FF2E88]" />
+            {project.format}
           </span>
-          <span className="flex items-center gap-1 text-[#FF6B35]">
-            <TrendingUp className="h-3.5 w-3.5" />
-            {video.ctr}
-          </span>
-          <span className="flex items-center gap-1">
-            <Clock className="h-3.5 w-3.5" />
-            {video.retention}
-          </span>
+          <span className="text-[#FF6B35]">{project.highlightTag}</span>
+          <span>{project.year}</span>
         </div>
 
         <h3 className="mt-2.5 text-lg font-bold leading-snug text-white transition-colors group-hover:text-[#FF2E88]">
-          {video.title}
+          {project.title}
         </h3>
         <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-400">
-          {video.summary}
+          {project.summary}
         </p>
 
         <div className="mt-4 flex flex-wrap gap-1.5">
-          {video.tools.map((tool) => (
+          {project.tools.map((tool) => (
             <span
               key={tool}
               className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-0.5 font-mono text-[10px] text-zinc-300"
@@ -168,15 +173,16 @@ function ScrubVideoCard({
 
 export function YouTubeShowcase() {
   const { playSfx } = useWorld();
-  const [filter, setFilter] =
-    useState<(typeof CATEGORIES)[number]>("All");
-  const [activeVideo, setActiveVideo] = useState<CreatorVideo | null>(null);
+  const [filter, setFilter] = useState<(typeof CATEGORIES)[number]>("All");
+  const [activeProject, setActiveProject] = useState<CreatorProject | null>(
+    null
+  );
   const [modalScene, setModalScene] = useState(0);
 
   const visible =
     filter === "All"
-      ? CREATOR_VIDEOS
-      : CREATOR_VIDEOS.filter((v) => v.category === filter);
+      ? CREATOR_PROJECTS
+      : CREATOR_PROJECTS.filter((v) => v.category === filter);
 
   return (
     <section id="creator-videos" className="relative py-20 sm:py-24">
@@ -185,11 +191,11 @@ export function YouTubeShowcase() {
           <div>
             <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-[#FF6B35]">
               <Sparkles className="h-4 w-4" />
-              02 // YOUTUBE &amp; CONTENT GRID
+              02 // CREATIVE PROJECTS &amp; MEDIA PRODUCTION
             </span>
             <h2 className="mt-2 font-display text-5xl tracking-wider text-white sm:text-6xl">
-              HOVER TO SCRUB.{" "}
-              <span className="text-[#FF2E88]">CLICK TO SCREEN.</span>
+              FILMS, SERIES &amp;{" "}
+              <span className="text-[#FF2E88]">EXPERIMENTS.</span>
             </h2>
           </div>
 
@@ -216,28 +222,28 @@ export function YouTubeShowcase() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {visible.map((video) => (
+          {visible.map((project) => (
             <ScrubVideoCard
-              key={video.id}
-              video={video}
-              onSelect={(v) => {
+              key={project.id}
+              project={project}
+              onSelect={(p) => {
                 setModalScene(0);
-                setActiveVideo(v);
+                setActiveProject(p);
               }}
             />
           ))}
         </div>
       </div>
 
-      {/* Video Screening Modal */}
+      {/* Project Breakdown & Scene Screening Modal */}
       <AnimatePresence>
-        {activeVideo && (
+        {activeProject && (
           <motion.div
             key="video-modal"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setActiveVideo(null)}
+            onClick={() => setActiveProject(null)}
             className="fixed inset-0 z-[90] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
           >
             <motion.div
@@ -249,29 +255,38 @@ export function YouTubeShowcase() {
             >
               <div className="mb-4 flex items-start justify-between gap-4">
                 <div>
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#FF6B35]">
-                    {activeVideo.category} · {activeVideo.views} views ·{" "}
-                    {activeVideo.retention}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-[10px] uppercase tracking-widest text-[#FF6B35]">
+                      {activeProject.category} · {activeProject.format} ·{" "}
+                      {activeProject.year}
+                    </span>
+                    <span
+                      className={cn(
+                        "rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase",
+                        STATUS_BADGE[activeProject.status]
+                      )}
+                    >
+                      {activeProject.status}
+                    </span>
+                  </div>
                   <h3 className="mt-1 text-xl font-bold text-white sm:text-2xl">
-                    {activeVideo.title}
+                    {activeProject.title}
                   </h3>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setActiveVideo(null)}
-                  aria-label="Close video screening"
+                  onClick={() => setActiveProject(null)}
+                  aria-label="Close project screening"
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 text-zinc-400 hover:bg-white/10 hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              {/* Screening stage */}
               <div className="relative aspect-video overflow-hidden rounded-2xl border border-white/10 bg-black">
                 <Image
-                  src={activeVideo.thumbnail}
-                  alt={activeVideo.title}
+                  src={activeProject.thumbnail}
+                  alt={activeProject.title}
                   fill
                   sizes="(max-width: 1024px) 100vw, 896px"
                   className="object-cover opacity-85"
@@ -279,7 +294,7 @@ export function YouTubeShowcase() {
                 <div
                   className={cn(
                     "absolute inset-0 bg-gradient-to-t",
-                    activeVideo.scenes[modalScene].hue
+                    activeProject.scenes[modalScene].hue
                   )}
                 />
                 <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
@@ -287,23 +302,22 @@ export function YouTubeShowcase() {
                     <Play className="ml-1 h-7 w-7 fill-current" />
                   </span>
                   <p className="mt-4 font-mono text-xs uppercase tracking-widest text-[#FF6B35]">
-                    CHAPTER {modalScene + 1} ·{" "}
-                    {activeVideo.scenes[modalScene].time}
+                    BEAT {modalScene + 1} ·{" "}
+                    {activeProject.scenes[modalScene].time}
                   </p>
                   <h4 className="mt-1 font-display text-4xl tracking-wider text-white">
-                    {activeVideo.scenes[modalScene].label}
+                    {activeProject.scenes[modalScene].label}
                   </h4>
                   <p className="mt-1 max-w-lg text-sm text-zinc-200">
-                    {activeVideo.scenes[modalScene].caption}
+                    {activeProject.scenes[modalScene].caption}
                   </p>
                 </div>
               </div>
 
-              {/* Scene jump buttons */}
               <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                {activeVideo.scenes.map((sc, idx) => (
+                {activeProject.scenes.map((sc, idx) => (
                   <button
-                    key={sc.time}
+                    key={sc.label}
                     type="button"
                     onClick={() => {
                       playSfx("click");
@@ -327,8 +341,25 @@ export function YouTubeShowcase() {
               </div>
 
               <p className="mt-5 text-sm leading-relaxed text-zinc-300">
-                {activeVideo.summary}
+                {activeProject.summary}
               </p>
+
+              <div className="mt-5 border-t border-white/10 pt-4">
+                <p className="font-mono text-[10px] uppercase tracking-widest text-zinc-500">
+                  Skills Demonstrated
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {activeProject.skillsDemonstrated.map((sk) => (
+                    <span
+                      key={sk}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-zinc-200"
+                    >
+                      <CheckCircle2 className="h-3 w-3 text-[#FF6B35]" />
+                      {sk}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </motion.div>
           </motion.div>
         )}

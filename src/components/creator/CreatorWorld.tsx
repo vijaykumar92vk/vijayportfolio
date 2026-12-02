@@ -7,6 +7,7 @@ import { YouTubeShowcase } from "@/components/creator/YouTubeShowcase";
 import { ThumbnailSlider } from "@/components/creator/ThumbnailSlider";
 import { ReelsCarousel } from "@/components/creator/ReelsCarousel";
 import { SocialMetrics } from "@/components/creator/SocialMetrics";
+import { LeadershipAndAwards } from "@/components/creator/LeadershipAndAwards";
 
 export function CreatorWorld() {
   return (
@@ -24,6 +25,7 @@ export function CreatorWorld() {
       <ThumbnailSlider />
       <ReelsCarousel />
       <SocialMetrics />
+      <LeadershipAndAwards />
     </motion.div>
   );
 }

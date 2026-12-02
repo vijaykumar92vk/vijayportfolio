@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { useWorld } from "@/context/WorldContext";
 import {
-  CREATOR_VIDEOS,
+  CREATOR_PROJECTS,
   DEV_PROJECTS,
   SITE_CONFIG,
 } from "@/data/portfolio";
@@ -241,11 +241,11 @@ export function CommandPalette() {
       action: () => jumpTo("dev-projects", "dev"),
     }));
 
-    const videoItems: CommandItem[] = CREATOR_VIDEOS.map((v) => ({
+    const videoItems: CommandItem[] = CREATOR_PROJECTS.map((v) => ({
       id: `vid-${v.id}`,
-      group: "Videos (CREATE)",
+      group: "Creative Projects (CREATE)",
       label: v.title,
-      hint: `${v.views} views`,
+      hint: v.status,
       icon: <Film className="h-4 w-4 text-[#FF6B35]" />,
       action: () => jumpTo("creator-videos", "creator"),
     }));

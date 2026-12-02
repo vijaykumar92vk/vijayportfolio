@@ -45,15 +45,17 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "Vijay Kumar — Two Worlds, One Site | Builder & Motion Creator",
+  title: "Vijay Kumar G — CSE (AI & ML) · Software Developer & Content Creator",
   description:
-    "Animated multi-disciplinary portfolio bridging Full-Stack Engineering (BUILD) and Content Creation & Motion Direction (CREATE).",
+    "Portfolio of Vijay Kumar G — 2nd-year B.Tech CSE (AI & ML) student at NIAT × Yenepoya, aspiring software developer, creative technologist, filmmaker & Vice President of NIAT Mangalore Media Club.",
   keywords: [
-    "Vijay Kumar",
-    "Next.js Portfolio",
+    "Vijay Kumar G",
+    "NIAT Mangalore",
+    "Yenepoya",
+    "CSE AI ML",
     "Full-Stack Developer",
-    "Motion Designer",
-    "Creative Technologist",
+    "Content Creator",
+    "Remotion",
     "Video Editor",
   ],
 };

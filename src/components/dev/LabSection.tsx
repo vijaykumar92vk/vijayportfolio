@@ -287,16 +287,22 @@ function TerminalToy() {
 
     if (cmd === "help") {
       response =
-        "Commands: whoami | stack | projects | mode create | konami | clear";
+        "Commands: whoami | education | stack | projects | exploring | mode create | konami | clear";
     } else if (cmd === "whoami") {
       response =
-        "Vijay Kumar — Full-Stack Engineer × Motion Creator (@vijaykumar92vk)";
+        "Vijay Kumar G — 2nd-Year B.Tech CSE (AI & ML) Student · Aspiring Dev & Creative Technologist";
+    } else if (cmd === "education") {
+      response =
+        "B.Tech CSE (AI & ML), 2nd Year — NIAT in collaboration with Yenepoya, Mangalore";
     } else if (cmd === "stack") {
       response =
-        "Next.js 14 · TypeScript · Framer Motion · GSAP · Lenis · Tailwind · Premiere/AE";
+        "Proficient: HTML5, CSS3 · Working: JS, React, Python, SQLite, Git · Learning: C++/DSA, Node, Express · Exploring: Remotion, AI/ML";
     } else if (cmd === "projects") {
       response =
-        "1. PulseCanvas Studio  2. Velox Edge Telemetry  3. FrameForge Pipeline  4. Kinetic UI";
+        "1. CCBP Full-Stack Practice (Ongoing)  2. Remotion Programmatic Video (Experimental)  3. AI Editing Automation (Ongoing)";
+    } else if (cmd === "exploring") {
+      response =
+        "MERN full-stack apps · C++ DSA · Practical AI/ML · Remotion programmatic video · Automated editing pipelines";
     } else if (cmd === "mode create") {
       response = "Switching reality matrix -> /create (Content World)...";
       window.setTimeout(() => {
@@ -332,8 +338,14 @@ function TerminalToy() {
 
       <div className="space-y-2.5 border-t border-white/10 pt-3">
         <div className="flex flex-wrap gap-1.5">
-          {["whoami", "stack", "projects", "mode create", "konami"].map(
-            (chip) => (
+          {[
+            "whoami",
+            "education",
+            "stack",
+            "projects",
+            "exploring",
+            "mode create",
+          ].map((chip) => (
               <button
                 key={chip}
                 type="button"
@@ -395,7 +407,7 @@ export function LabSection() {
           <div>
             <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-[#00E5FF]">
               <FlaskConical className="h-4 w-4" />
-              02 // INTERACTIVE LAB
+              04 // INTERACTIVE LAB
             </span>
             <h2 className="mt-3 text-4xl font-bold tracking-tight text-white sm:text-5xl">
               Playable code{" "}

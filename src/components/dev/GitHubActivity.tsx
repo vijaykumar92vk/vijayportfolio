@@ -79,7 +79,7 @@ export function GitHubActivity() {
           <div>
             <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-[#CCFF00]">
               <Activity className="h-4 w-4" />
-              04 // LIVE GITHUB TELEMETRY
+              05 // LIVE GITHUB TELEMETRY
             </span>
             <h2 className="mt-3 text-4xl font-bold tracking-tight text-white sm:text-5xl">
               Shipping in{" "}

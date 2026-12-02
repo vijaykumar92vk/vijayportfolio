@@ -31,17 +31,16 @@ export function ThumbnailSlider() {
           <div>
             <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-[#FF2E88]">
               <Layers className="h-4 w-4" />
-              03 // THUMBNAIL PACKAGING LAB
+              03 // THUMBNAIL &amp; COLOR GRADE LAB
             </span>
             <h2 className="mt-2 font-display text-5xl tracking-wider text-white sm:text-6xl">
               RAW FRAME TO{" "}
               <span className="bg-gradient-to-r from-[#FF2E88] to-[#FF6B35] bg-clip-text text-transparent">
-                VIRAL CLICK.
+                FINAL VISUAL.
               </span>
             </h2>
           </div>
 
-          {/* Case study tabs */}
           <div className="flex flex-wrap gap-2">
             {THUMBNAIL_CASES.map((item, idx) => (
               <button
@@ -59,14 +58,13 @@ export function ThumbnailSlider() {
                     : "border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/25 hover:text-white"
                 )}
               >
-                0{idx + 1}. {item.title.split(" ")[0]}
+                0{idx + 1}. {item.overlayBadge}
               </button>
             ))}
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Interactive Before/After Split Comparison Stage */}
           <div className="lg:col-span-8">
             <div
               ref={frameRef}
@@ -88,26 +86,23 @@ export function ThumbnailSlider() {
                 if (e.key === "ArrowRight") setSplit((s) => Math.min(96, s + 5));
               }}
               role="slider"
-              aria-label="Before and after thumbnail comparison slider"
+              aria-label="Before and after visual comparison slider"
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(split)}
               tabIndex={0}
-              data-cursor="drag"
-              data-cursor-text="WIPE"
               className="relative aspect-video w-full select-none overflow-hidden rounded-3xl border border-white/15 bg-black touch-none"
             >
-              {/* FINAL THUMBNAIL (Full Right Layer) */}
+              {/* FINAL GRADED VISUAL */}
               <div className="absolute inset-0">
                 <Image
                   src={current.finalImage}
-                  alt={`${current.title} final thumbnail`}
+                  alt={`${current.title} final grade`}
                   fill
                   sizes="(max-width: 1024px) 100vw, 66vw"
                   draggable={false}
                   className="object-cover"
                 />
-                {/* Crisp viral packaging typography overlay on FINAL side */}
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25" />
                 <div className="pointer-events-none absolute bottom-6 right-6 text-right">
                   <span className="inline-block rounded-md bg-[#FF2E88] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-white shadow-lg">
@@ -118,7 +113,7 @@ export function ThumbnailSlider() {
                   </p>
                 </div>
                 <span className="pointer-events-none absolute right-4 top-4 rounded-full border border-[#FF2E88]/60 bg-black/75 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF2E88] backdrop-blur-md">
-                  FINAL · {current.ctrAfter} CTR
+                  FINAL EDIT &amp; GRADE
                 </span>
               </div>
 
@@ -136,7 +131,7 @@ export function ThumbnailSlider() {
                   className="object-cover"
                 />
                 <span className="pointer-events-none absolute left-4 top-4 rounded-full border border-white/20 bg-black/75 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-zinc-300 backdrop-blur-md">
-                  RAW / UNGRADED · {current.ctrBefore} CTR
+                  RAW / UNGRADED
                 </span>
               </div>
 
@@ -153,41 +148,24 @@ export function ThumbnailSlider() {
             </div>
           </div>
 
-          {/* Breakdown & Metrics Panel */}
           <div className="flex flex-col justify-between rounded-3xl border border-white/10 bg-[#120D10]/90 p-6 sm:p-7 lg:col-span-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF6B35]/40 bg-[#FF6B35]/15 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF6B35]">
-                <Sparkles className="h-3 w-3" />
-                {current.lift}
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF6B35]/40 bg-[#FF6B35]/15 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF6B35]">
+                  <Sparkles className="h-3 w-3" />
+                  {current.focusLabel}
+                </span>
+                <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-[10px] uppercase text-zinc-300">
+                  {current.status}
+                </span>
+              </div>
               <h3 className="mt-4 text-2xl font-bold text-white">
                 {current.title}
               </h3>
               <p className="mt-1 font-mono text-xs text-zinc-400">
-                {current.client}
+                {current.context}
               </p>
 
-              {/* Before vs After CTR comparison */}
-              <div className="mt-5 grid grid-cols-2 gap-3">
-                <div className="rounded-2xl border border-white/10 bg-black/40 p-3.5">
-                  <p className="font-mono text-[10px] uppercase text-zinc-500">
-                    Before CTR
-                  </p>
-                  <p className="mt-1 font-mono text-2xl font-bold text-zinc-400">
-                    {current.ctrBefore}
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-[#FF2E88]/40 bg-[#FF2E88]/10 p-3.5">
-                  <p className="font-mono text-[10px] uppercase text-[#FF2E88]">
-                    After CTR
-                  </p>
-                  <p className="mt-1 font-mono text-2xl font-bold text-white">
-                    {current.ctrAfter}
-                  </p>
-                </div>
-              </div>
-
-              {/* Packaging Notes */}
               <ul className="mt-6 space-y-3">
                 {current.notes.map((note) => (
                   <li
@@ -202,7 +180,7 @@ export function ThumbnailSlider() {
             </div>
 
             <div className="mt-6 border-t border-white/10 pt-4 font-mono text-[10px] uppercase tracking-widest text-zinc-500">
-              Drag handle or use ← / → arrow keys to compare
+              Drag slider or use ← / → arrow keys to compare
             </div>
           </div>
         </div>

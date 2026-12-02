@@ -1,19 +1,19 @@
 "use client";
 
 import React from "react";
-import { Quote } from "lucide-react";
-import { TESTIMONIALS, CLIENT_BRANDS } from "@/data/portfolio";
+import { Award } from "lucide-react";
+import { ACHIEVEMENTS, SOFT_SKILLS } from "@/data/portfolio";
 import { useWorld } from "@/context/WorldContext";
 import { cn } from "@/lib/utils";
 
 export function TestimonialsMarquee() {
   const { mode } = useWorld();
-  const row1 = [...TESTIMONIALS, ...TESTIMONIALS];
-  const row2 = [...TESTIMONIALS.slice().reverse(), ...TESTIMONIALS.slice().reverse()];
+  const row1 = [...ACHIEVEMENTS, ...ACHIEVEMENTS];
+  const row2 = [...SOFT_SKILLS, ...SOFT_SKILLS, ...SOFT_SKILLS];
 
   return (
     <section
-      id="testimonials"
+      id="recognition"
       className="relative overflow-hidden border-t border-white/10 py-20 sm:py-24"
     >
       <div className="mx-auto mb-12 max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -23,17 +23,15 @@ export function TestimonialsMarquee() {
             mode === "dev" ? "text-[#00E5FF]" : "text-[#FF6B35]"
           )}
         >
-          <Quote className="h-4 w-4" />
-          VOICES &amp; COLLABORATIONS
+          <Award className="h-4 w-4" />
+          RECOGNITION &amp; CORE STRENGTHS
         </span>
         <h2 className="mt-2 text-4xl font-bold tracking-tight text-white sm:text-5xl">
-          Trusted across both{" "}
+          Awards, milestones &amp;{" "}
           <span
-            className={
-              mode === "dev" ? "text-[#CCFF00]" : "text-[#FF2E88]"
-            }
+            className={mode === "dev" ? "text-[#CCFF00]" : "text-[#FF2E88]"}
           >
-            ecosystems.
+            soft skills.
           </span>
         </h2>
       </div>
@@ -43,90 +41,59 @@ export function TestimonialsMarquee() {
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[var(--bg-base)] to-transparent sm:w-28" />
         <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[var(--bg-base)] to-transparent sm:w-28" />
 
-        {/* Row 1 -> Left */}
+        {/* Row 1 -> Authentic Achievements & Creator Milestones */}
         <div className="mb-5 flex overflow-hidden">
           <div className="marquee-track flex w-max animate-marquee-left gap-5 pr-5">
-            {row1.map((t, i) => (
+            {row1.map((item, i) => (
               <div
-                key={`r1-${t.id}-${i}`}
-                className="flex w-[340px] shrink-0 flex-col justify-between rounded-3xl border border-white/10 bg-[#0C0D12]/90 p-6 sm:w-[400px]"
+                key={`ach-${item.id}-${i}`}
+                className="flex w-[330px] shrink-0 flex-col justify-between rounded-3xl border border-white/10 bg-[#0C0D12]/90 p-6 sm:w-[380px]"
               >
-                <p className="text-sm leading-relaxed text-zinc-200">
-                  &ldquo;{t.quote}&rdquo;
-                </p>
-                <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
-                  <div>
-                    <p className="text-sm font-semibold text-white">
-                      {t.author}
-                    </p>
-                    <p className="font-mono text-[11px] text-zinc-400">
-                      {t.role} · {t.company}
-                    </p>
-                  </div>
-                  <span
-                    className={cn(
-                      "rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider",
-                      t.world === "dev"
-                        ? "bg-[#CCFF00]/15 text-[#CCFF00]"
-                        : "bg-[#FF2E88]/15 text-[#FF2E88]"
+                <div>
+                  <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider">
+                    <span
+                      className={cn(
+                        item.world === "creator"
+                          ? "text-[#FF2E88]"
+                          : "text-[#00E5FF]"
+                      )}
+                    >
+                      {item.category}
+                    </span>
+                    {item.year && (
+                      <span className="text-zinc-500">{item.year}</span>
                     )}
-                  >
-                    {t.world === "dev" ? "BUILD" : "CREATE"}
-                  </span>
+                  </div>
+                  <h3 className="mt-2 text-lg font-bold text-white">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-zinc-300">
+                    {item.detail}
+                  </p>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Row 2 -> Right */}
+        {/* Row 2 -> Authentic Soft Skills Ticker */}
         <div className="flex overflow-hidden">
-          <div className="marquee-track flex w-max animate-marquee-right gap-5 pr-5">
-            {row2.map((t, i) => (
+          <div className="marquee-track flex w-max animate-marquee-right gap-3 pr-3">
+            {row2.map((skill, i) => (
               <div
-                key={`r2-${t.id}-${i}`}
-                className="flex w-[340px] shrink-0 flex-col justify-between rounded-3xl border border-white/10 bg-[#0C0D12]/90 p-6 sm:w-[400px]"
+                key={`soft-${skill}-${i}`}
+                className="flex shrink-0 items-center gap-2 rounded-2xl border border-white/10 bg-[#0C0D12]/90 px-5 py-3 font-mono text-xs text-zinc-200"
               >
-                <p className="text-sm leading-relaxed text-zinc-200">
-                  &ldquo;{t.quote}&rdquo;
-                </p>
-                <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
-                  <div>
-                    <p className="text-sm font-semibold text-white">
-                      {t.author}
-                    </p>
-                    <p className="font-mono text-[11px] text-zinc-400">
-                      {t.role} · {t.company}
-                    </p>
-                  </div>
-                  <span
-                    className={cn(
-                      "rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider",
-                      t.world === "dev"
-                        ? "bg-[#00E5FF]/15 text-[#00E5FF]"
-                        : "bg-[#FF6B35]/15 text-[#FF6B35]"
-                    )}
-                  >
-                    {t.world === "dev" ? "ENG" : "MOTION"}
-                  </span>
-                </div>
+                <span
+                  className={cn(
+                    "h-1.5 w-1.5 rounded-full",
+                    mode === "dev" ? "bg-[#CCFF00]" : "bg-[#FF2E88]"
+                  )}
+                />
+                <span>{skill}</span>
               </div>
             ))}
           </div>
-        </div>
-      </div>
-
-      {/* Partner Brand Ticker */}
-      <div className="mx-auto mt-12 max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 opacity-60">
-          {CLIENT_BRANDS.map((brand) => (
-            <span
-              key={brand}
-              className="font-display text-lg tracking-[0.22em] text-zinc-400"
-            >
-              {brand}
-            </span>
-          ))}
         </div>
       </div>
     </section>
