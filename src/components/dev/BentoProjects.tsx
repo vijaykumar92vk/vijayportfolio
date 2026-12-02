@@ -1,491 +1,412 @@
 "use client";
 
-import React, { useRef, useState } from "react";
-import {
-  AnimatePresence,
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useSpring,
-} from "framer-motion";
+import React, { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight,
-  Code2,
+  ChevronDown,
   ExternalLink,
   Github,
-  Layers,
   X,
-  CheckCircle2,
 } from "lucide-react";
 import { DEV_PROJECTS, DevProject, ProjectStatus } from "@/data/portfolio";
 import { useWorld } from "@/context/WorldContext";
+import { SpotlightCard } from "@/components/ui/aceternity";
 import { cn } from "@/lib/utils";
 
-const STATUS_STYLES: Record<ProjectStatus, string> = {
-  Completed: "border-emerald-400/40 bg-emerald-400/10 text-emerald-300",
-  Ongoing: "border-[#CCFF00]/40 bg-[#CCFF00]/10 text-[#CCFF00]",
-  Experimental: "border-[#00E5FF]/40 bg-[#00E5FF]/10 text-[#00E5FF]",
+const STATUS_STYLE: Record<ProjectStatus, string> = {
+  Completed: "border-emerald-400/35 bg-emerald-400/10 text-emerald-300",
+  Ongoing: "border-[#38BDF8]/35 bg-[#38BDF8]/10 text-[#38BDF8]",
+  Experimental: "border-purple-400/35 bg-purple-400/10 text-purple-300",
 };
 
-function ProjectPreviewVisual({
-  style,
+// Distinct, restrained atmospheric dark studio gradients per project (reference 00:06-00:08 inspired)
+const PROJECT_THEMES = [
+  {
+    bg: "from-[#0A1419] via-[#090B0E] to-[#08090C]",
+    spotlight: "rgba(56, 189, 248, 0.14)",
+    accent: "#38BDF8",
+  },
+  {
+    bg: "from-[#120D1F] via-[#0A0B0F] to-[#08090C]",
+    spotlight: "rgba(167, 139, 250, 0.14)",
+    accent: "#A78BFA",
+  },
+  {
+    bg: "from-[#0A1815] via-[#090C0C] to-[#08090C]",
+    spotlight: "rgba(52, 211, 153, 0.13)",
+    accent: "#34D399",
+  },
+  {
+    bg: "from-[#141418] via-[#0A0B0E] to-[#08090C]",
+    spotlight: "rgba(255, 255, 255, 0.1)",
+    accent: "#E4E4E7",
+  },
+  {
+    bg: "from-[#19130C] via-[#0B0B0D] to-[#08090C]",
+    spotlight: "rgba(251, 191, 36, 0.12)",
+    accent: "#FBBF24",
+  },
+];
+
+function ShowcaseVisual({
+  project,
   accent,
 }: {
-  style: DevProject["previewStyle"];
-  accent: "lime" | "cyan";
+  project: DevProject;
+  accent: string;
 }) {
-  const color = accent === "lime" ? "#CCFF00" : "#00E5FF";
-
-  if (style === "engine") {
-    return (
-      <div className="relative h-44 w-full overflow-hidden rounded-xl border border-white/10 bg-[#07090B] p-4">
-        <div className="mb-3 flex items-center justify-between font-mono text-[10px] text-zinc-500">
-          <span>REMOTION // REACT VIDEO ENGINE</span>
-          <span style={{ color }}>● 30 FPS COMP</span>
+  return (
+    <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#06070A]/90 p-5 shadow-2xl transition-transform duration-500 group-hover:-translate-y-1.5">
+      {/* Subtle window header */}
+      <div className="mb-4 flex items-center justify-between border-b border-white/[0.06] pb-3">
+        <div className="flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-white/15" />
+          <span className="h-2 w-2 rounded-full bg-white/15" />
+          <span
+            className="h-2 w-2 rounded-full"
+            style={{ backgroundColor: accent }}
+          />
         </div>
-        <div className="space-y-2.5">
-          {["INTRO_TITLE", "SCENE_TRANS", "KINETIC_TXT", "AUDIO_SYNC"].map(
-            (label, idx) => (
-              <div key={label} className="flex items-center gap-2">
-                <span className="w-20 font-mono text-[9px] text-zinc-500">
-                  {label}
+        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
+          {project.category}
+        </span>
+      </div>
+
+      {/* Preview content tailored to project type */}
+      {project.previewStyle === "engine" ? (
+        <div className="space-y-3 py-1">
+          {["COMPOSITION", "SPRING_TEXT", "TRANSITION", "AUDIO_SYNC"].map(
+            (track, i) => (
+              <div key={track} className="flex items-center gap-3">
+                <span className="w-24 font-mono text-[10px] text-zinc-500">
+                  {track}
                 </span>
-                <div className="h-4 flex-1 overflow-hidden rounded bg-white/[0.04]">
+                <div className="h-3.5 flex-1 overflow-hidden rounded-full bg-white/[0.04]">
                   <motion.div
-                    initial={{ x: "-8%" }}
-                    animate={{ x: ["0%", "12%", "0%"] }}
+                    animate={{ x: ["0%", "10%", "0%"] }}
                     transition={{
-                      duration: 4 + idx,
+                      duration: 4.5 + i,
                       repeat: Infinity,
                       ease: "easeInOut",
                     }}
                     style={{
-                      width: `${[76, 54, 88, 66][idx]}%`,
-                      background:
-                        idx % 2 === 0
-                          ? `linear-gradient(90deg, ${color}33, ${color}aa)`
-                          : "linear-gradient(90deg, rgba(0,229,255,0.25), rgba(0,229,255,0.75))",
+                      width: `${[74, 58, 86, 66][i]}%`,
+                      background: `linear-gradient(90deg, ${accent}33, ${accent})`,
                     }}
-                    className="h-full rounded border-r-2 border-white/80"
+                    className="h-full rounded-full"
                   />
                 </div>
               </div>
             )
           )}
         </div>
-      </div>
-    );
-  }
-
-  if (style === "realtime") {
-    return (
-      <div className="relative h-40 w-full overflow-hidden rounded-xl border border-white/10 bg-[#07090B] p-4">
-        <div className="mb-2 flex items-center justify-between font-mono text-[10px]">
-          <span className="text-zinc-500">CCBP FULL-STACK FLOW</span>
-          <span style={{ color }}>REACT · EXPRESS · SQLITE</span>
+      ) : project.previewStyle === "ai" ? (
+        <div className="space-y-3 py-1">
+          <div className="flex h-24 items-end gap-1.5">
+            {[24, 62, 86, 32, 16, 14, 72, 92, 66, 18, 12, 78, 94, 54, 22, 74].map(
+              (h, i) => (
+                <div
+                  key={i}
+                  style={{
+                    height: `${h}%`,
+                    backgroundColor: h < 24 ? "rgba(255,255,255,0.12)" : accent,
+                    opacity: h < 24 ? 0.5 : 0.85,
+                  }}
+                  className="flex-1 rounded-t-sm"
+                />
+              )
+            )}
+          </div>
+          <div className="flex justify-between font-mono text-[10px] text-zinc-500">
+            <span>ANALYZE LONG-FORM</span>
+            <span style={{ color: accent }}>AUTO SHORTS &amp; CAPTIONS</span>
+          </div>
         </div>
-        <svg viewBox="0 0 260 80" className="h-24 w-full">
-          <defs>
-            <linearGradient id="rtFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={color} stopOpacity="0.4" />
-              <stop offset="100%" stopColor={color} stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M0 62 L24 54 L48 58 L74 36 L98 42 L124 20 L148 28 L174 16 L200 30 L226 14 L260 22 L260 80 L0 80 Z"
-            fill="url(#rtFill)"
-          />
-          <motion.path
-            d="M0 62 L24 54 L48 58 L74 36 L98 42 L124 20 L148 28 L174 16 L200 30 L226 14 L260 22"
-            fill="none"
-            stroke={color}
-            strokeWidth="2.2"
-            pathLength={1}
-            strokeDasharray="1"
-            initial={{ strokeDashoffset: 0.8 }}
-            animate={{ strokeDashoffset: 0 }}
-            transition={{
-              duration: 2.2,
-              repeat: Infinity,
-              repeatType: "reverse",
-            }}
-          />
-        </svg>
-      </div>
-    );
-  }
+      ) : (
+        <pre className="overflow-x-auto font-mono text-[11px] leading-relaxed text-zinc-300">
+          <code>{project.codeSnippet}</code>
+        </pre>
+      )}
 
-  if (style === "ai") {
-    const bars = [
-      22, 68, 84, 30, 12, 10, 74, 92, 64, 15, 11, 80, 96, 54, 18, 72,
-    ];
-    return (
-      <div className="relative flex h-40 w-full flex-col justify-between overflow-hidden rounded-xl border border-white/10 bg-[#07090B] p-4">
-        <div className="flex items-center justify-between font-mono text-[10px]">
-          <span className="text-zinc-500">AUTO CLIP &amp; CAPTION PIPELINE</span>
-          <span style={{ color }}>LONG → SHORTS</span>
-        </div>
-        <div className="flex h-20 items-end gap-1.5">
-          {bars.map((h, i) => {
-            const cut = h < 20;
-            return (
-              <div
-                key={i}
-                style={{
-                  height: `${h}%`,
-                  backgroundColor: cut ? "rgba(255,46,136,0.45)" : color,
-                }}
-                className={cn(
-                  "flex-1 rounded-t-sm transition-opacity",
-                  cut ? "opacity-45" : "opacity-85"
-                )}
-              />
-            );
-          })}
-        </div>
+      {/* Bottom highlight strip */}
+      <div className="mt-5 grid grid-cols-3 gap-2 border-t border-white/[0.06] pt-4">
+        {project.highlights.map((h) => (
+          <div key={h.label}>
+            <p className="font-mono text-xs font-semibold text-white">
+              {h.value}
+            </p>
+            <p className="font-mono text-[9px] uppercase tracking-wider text-zinc-500">
+              {h.label}
+            </p>
+          </div>
+        ))}
       </div>
-    );
-  }
-
-  if (style === "design") {
-    return (
-      <div className="relative flex h-32 w-full items-center justify-center gap-3 overflow-hidden rounded-xl border border-white/10 bg-[#07090B] p-4">
-        <motion.div
-          animate={{ scale: [1, 1.07, 1], rotate: [0, 2.5, 0] }}
-          transition={{ duration: 3.5, repeat: Infinity }}
-          className="rounded-xl border border-[#00E5FF]/50 bg-[#00E5FF]/10 px-4 py-2 font-mono text-xs text-[#00E5FF]"
-        >
-          Three.js + Next.js
-        </motion.div>
-        <div className="rounded-xl border border-white/15 bg-white/5 px-3 py-2 font-mono text-[10px] text-zinc-400">
-          BUILD × CREATE
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="relative flex h-32 w-full flex-col justify-center overflow-hidden rounded-xl border border-white/10 bg-[#07090B] p-4 font-mono text-xs">
-      <p className="text-zinc-500">$ g++ -O2 dsa_practice.cpp -o solve</p>
-      <p className="mt-1.5 text-[#CCFF00]">
-        ✓ Arrays · Strings · Functions · Logic
-      </p>
-      <p className="mt-1 text-[#00E5FF]">→ DBMS &amp; SQL queries synced</p>
     </div>
   );
 }
 
-function BentoCard({
-  project,
-  onSelect,
-}: {
-  project: DevProject;
-  onSelect: (p: DevProject) => void;
-}) {
-  const { playSfx } = useWorld();
-  const cardRef = useRef<HTMLDivElement>(null);
-
-  const glareX = useMotionValue(50);
-  const glareY = useMotionValue(50);
-
-  const rotateX = useSpring(useMotionValue(0), { stiffness: 240, damping: 24 });
-  const rotateY = useSpring(useMotionValue(0), { stiffness: 240, damping: 24 });
-
-  const glareBg = useMotionTemplate`radial-gradient(320px circle at ${glareX}% ${glareY}%, ${
-    project.accent === "lime"
-      ? "rgba(204, 255, 0, 0.14)"
-      : "rgba(0, 229, 255, 0.16)"
-  }, transparent 70%)`;
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = cardRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-    glareX.set(px * 100);
-    glareY.set(py * 100);
-    rotateX.set((0.5 - py) * 9);
-    rotateY.set((px - 0.5) * 9);
-  };
-
-  const handleMouseLeave = () => {
-    rotateX.set(0);
-    rotateY.set(0);
-  };
-
-  const colSpan =
-    project.size === "large"
-      ? "md:col-span-7"
-      : project.size === "medium"
-      ? "md:col-span-5"
-      : "md:col-span-6";
-
-  return (
-    <motion.div
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      onMouseEnter={() => playSfx("hover")}
-      onClick={() => {
-        playSfx("click");
-        onSelect(project);
-      }}
-      style={{
-        rotateX,
-        rotateY,
-        transformPerspective: 1000,
-      }}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.55 }}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onSelect(project);
-        }
-      }}
-      className={cn(
-        "group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-[#0A0D0F]/90 p-6 transition-colors duration-300 hover:border-white/25",
-        colSpan
-      )}
-    >
-      <motion.div
-        style={{ background: glareBg }}
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-      />
-
-      <div className="relative z-10">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <span
-            className={cn(
-              "rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest",
-              project.accent === "lime"
-                ? "border-[#CCFF00]/35 bg-[#CCFF00]/10 text-[#CCFF00]"
-                : "border-[#00E5FF]/35 bg-[#00E5FF]/10 text-[#00E5FF]"
-            )}
-          >
-            {project.category}
-          </span>
-          <div className="flex items-center gap-2">
-            <span
-              className={cn(
-                "rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider",
-                STATUS_STYLES[project.status]
-              )}
-            >
-              {project.status}
-            </span>
-            <span className="font-mono text-xs text-zinc-500">
-              {project.year}
-            </span>
-          </div>
-        </div>
-
-        <ProjectPreviewVisual
-          style={project.previewStyle}
-          accent={project.accent}
-        />
-
-        <div className="mt-5 flex items-start justify-between gap-3">
-          <div>
-            <h3 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
-              {project.title}
-            </h3>
-            <p className="mt-1 text-sm text-zinc-400">{project.tagline}</p>
-          </div>
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-zinc-300 transition-all group-hover:border-[#CCFF00] group-hover:bg-[#CCFF00] group-hover:text-black">
-            <ArrowUpRight className="h-4 w-4" />
-          </span>
-        </div>
-      </div>
-
-      <div className="relative z-10 mt-6">
-        <div className="mb-4 flex flex-wrap gap-3 border-y border-white/5 py-3">
-          {project.highlights.map((m) => (
-            <div key={m.label} className="pr-3">
-              <div className="font-mono text-sm font-bold text-white">
-                {m.value}
-              </div>
-              <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-                {m.label}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap gap-1.5">
-          {project.stack.map((tag) => (
-            <span
-              key={tag}
-              className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-zinc-300"
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
+/**
+ * Full-Width Editorial Project Showcase + Interactive Case-Study Drawer
+ * inspired by frames 00:06-00:08 and 00:14-00:22 of the reference video.
+ */
 export function BentoProjects() {
-  const [selected, setSelected] = useState<DevProject | null>(null);
+  const { playSfx } = useWorld();
+  const [selected, setSelected] = useState<{
+    project: DevProject;
+    index: number;
+  } | null>(null);
+  const [openAccordion, setOpenAccordion] = useState<number>(0);
 
   return (
-    <section id="dev-projects" className="relative py-20 sm:py-28">
+    <section
+      id="dev-projects"
+      className="relative border-b border-white/[0.07] bg-[#060608] py-24 sm:py-32"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div className="mb-14 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-[#CCFF00]">
-              <Code2 className="h-4 w-4" />
-              01 // SOFTWARE &amp; TECHNICAL PROJECTS
+            <span className="font-mono text-xs uppercase tracking-[0.24em] text-zinc-500">
+              03 // SELECTED TECHNICAL WORK
             </span>
-            <h2 className="mt-3 text-4xl font-bold tracking-tight text-white sm:text-5xl">
-              Practical code,{" "}
-              <span className="text-[#00E5FF]">transparent progress.</span>
+            <h2 className="mt-3 text-4xl font-bold tracking-[-0.03em] text-white sm:text-5xl">
+              Projects &amp;{" "}
+              <span className="text-[#38BDF8]">experiments.</span>
             </h2>
           </div>
           <p className="max-w-md text-sm text-zinc-400">
-            Each project is clearly labeled as{" "}
-            <span className="text-emerald-300">Completed</span>,{" "}
-            <span className="text-[#CCFF00]">Ongoing</span>, or{" "}
-            <span className="text-[#00E5FF]">Experimental</span>. Click any card
-            to inspect focus areas and code patterns.
+            Every build is clearly tagged as Completed, Ongoing, or
+            Experimental. Click any showcase to open its breakdown.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
-          {DEV_PROJECTS.map((project) => (
-            <BentoCard
-              key={project.id}
-              project={project}
-              onSelect={setSelected}
-            />
-          ))}
+        {/* Full-Width Atmospheric Editorial Cards */}
+        <div className="space-y-6">
+          {DEV_PROJECTS.map((project, idx) => {
+            const theme = PROJECT_THEMES[idx % PROJECT_THEMES.length];
+
+            return (
+              <motion.div
+                key={project.id}
+                initial={{ opacity: 0, y: 26 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.18 }}
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <SpotlightCard
+                  spotlightColor={theme.spotlight}
+                  onClick={() => {
+                    playSfx("click");
+                    setOpenAccordion(0);
+                    setSelected({ project, index: idx });
+                  }}
+                  className={cn(
+                    "cursor-pointer bg-gradient-to-br p-6 sm:p-9 lg:p-11",
+                    theme.bg
+                  )}
+                >
+                  <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+                    {/* Left Copy */}
+                    <div className="flex flex-col justify-between lg:col-span-6">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <span className="font-mono text-xs tracking-[0.22em] text-zinc-500">
+                            0{idx + 1} / 0{DEV_PROJECTS.length}
+                          </span>
+                          <span className="h-1 w-1 rounded-full bg-zinc-600" />
+                          <span
+                            className={cn(
+                              "rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider",
+                              STATUS_STYLE[project.status]
+                            )}
+                          >
+                            {project.status}
+                          </span>
+                          <span className="font-mono text-xs text-zinc-500">
+                            {project.year}
+                          </span>
+                        </div>
+
+                        <h3 className="mt-4 text-3xl font-bold tracking-[-0.03em] text-white transition-colors group-hover:text-white sm:text-4xl">
+                          {project.title}
+                        </h3>
+
+                        <p className="mt-3 max-w-lg text-sm leading-relaxed text-zinc-400 sm:text-base">
+                          {project.description}
+                        </p>
+
+                        <div className="mt-6 flex flex-wrap gap-1.5">
+                          {project.stack.map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded-full border border-white/[0.08] bg-black/40 px-3 py-1 font-mono text-[11px] text-zinc-300"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="mt-8">
+                        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 py-2.5 font-mono text-xs text-white transition-all duration-300 group-hover:border-white group-hover:bg-white group-hover:text-black">
+                          <span>Inspect Breakdown</span>
+                          <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Right Elevated Visual Preview */}
+                    <div className="lg:col-span-6">
+                      <ShowcaseVisual project={project} accent={theme.accent} />
+                    </div>
+                  </div>
+                </SpotlightCard>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
 
-      {/* Case Study Detail Modal */}
+      {/* Editorial Case-Study Drawer Modal (Reference 00:14-00:22 inspired!) */}
       <AnimatePresence>
         {selected && (
           <motion.div
-            key="proj-modal-backdrop"
+            key="case-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelected(null)}
-            className="fixed inset-0 z-[88] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+            className="fixed inset-0 z-[88] flex items-center justify-center bg-black/80 p-4 backdrop-blur-lg"
           >
             <motion.div
-              key="proj-modal-content"
-              initial={{ opacity: 0, scale: 0.95, y: 18 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 10 }}
+              key="case-sheet"
+              initial={{ opacity: 0, y: 28, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 18, scale: 0.96 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-h-[86vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-white/15 bg-[#090C0E] p-6 shadow-2xl sm:p-8"
+              className="relative max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-[28px] border border-white/15 bg-[#090A0E] shadow-2xl"
             >
-              <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-5">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#CCFF00]">
-                      {selected.category} · {selected.year}
-                    </span>
-                    <span
-                      className={cn(
-                        "rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider",
-                        STATUS_STYLES[selected.status]
-                      )}
-                    >
-                      {selected.status}
-                    </span>
+              {/* Atmospheric top banner */}
+              <div
+                className={cn(
+                  "relative border-b border-white/10 bg-gradient-to-br p-6 sm:p-8",
+                  PROJECT_THEMES[selected.index % PROJECT_THEMES.length].bg
+                )}
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">
+                        PROJECT 0{selected.index + 1} · {selected.project.category}
+                      </span>
+                      <span
+                        className={cn(
+                          "rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase",
+                          STATUS_STYLE[selected.project.status]
+                        )}
+                      >
+                        {selected.project.status}
+                      </span>
+                    </div>
+                    <h3 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-4xl">
+                      {selected.project.title}
+                    </h3>
+                    <p className="mt-1.5 text-sm text-zinc-300">
+                      {selected.project.tagline}
+                    </p>
                   </div>
-                  <h3 className="mt-1.5 text-2xl font-bold text-white sm:text-3xl">
-                    {selected.title}
-                  </h3>
-                  <p className="mt-1 text-sm text-zinc-400">
-                    {selected.tagline}
-                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelected(null)}
+                    aria-label="Close project breakdown"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/40 text-zinc-300 transition-colors hover:bg-white hover:text-black"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSelected(null)}
-                  aria-label="Close project details"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 text-zinc-400 hover:bg-white/10 hover:text-white"
-                >
-                  <X className="h-4 w-4" />
-                </button>
               </div>
 
-              <div className="mt-6 space-y-6">
-                <p className="text-sm leading-relaxed text-zinc-300">
-                  {selected.description}
+              <div className="space-y-8 p-6 sm:p-8">
+                <p className="text-sm leading-relaxed text-zinc-300 sm:text-base">
+                  {selected.project.description}
                 </p>
 
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {selected.highlights.map((m) => (
-                    <div
-                      key={m.label}
-                      className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"
-                    >
-                      <div className="font-mono text-xl font-bold text-[#CCFF00]">
-                        {m.value}
-                      </div>
-                      <div className="mt-1 font-mono text-[10px] uppercase tracking-widest text-zinc-400">
-                        {m.label}
-                      </div>
-                    </div>
-                  ))}
+                {/* Interactive Accordion Rows (inspired by reference 00:20) */}
+                <div>
+                  <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-500">
+                    FOCUS AREAS &amp; SKILLS DEMONSTRATED
+                  </p>
+                  <div className="divide-y divide-white/[0.08] rounded-2xl border border-white/[0.08] bg-white/[0.02]">
+                    {selected.project.architecture.map((item, i) => {
+                      const open = openAccordion === i;
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => {
+                            playSfx("click");
+                            setOpenAccordion(open ? -1 : i);
+                          }}
+                          className="w-full px-5 py-4 text-left transition-colors hover:bg-white/[0.03]"
+                        >
+                          <div className="flex items-center justify-between gap-4">
+                            <span className="flex items-center gap-3 text-sm font-medium text-white">
+                              <span className="font-mono text-xs text-[#38BDF8]">
+                                0{i + 1}
+                              </span>
+                              <span>{item}</span>
+                            </span>
+                            <ChevronDown
+                              className={cn(
+                                "h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-200",
+                                open && "rotate-180 text-white"
+                              )}
+                            />
+                          </div>
+                          {open && (
+                            <p className="mt-2.5 pl-7 font-mono text-xs text-zinc-400">
+                              Applied using{" "}
+                              {selected.project.stack.slice(0, 4).join(", ")} ·
+                              Status: {selected.project.status}
+                            </p>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
+                {/* Core Code Pattern */}
                 <div>
-                  <h4 className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#00E5FF]">
-                    <Layers className="h-3.5 w-3.5" />
-                    Skills &amp; Areas Demonstrated
-                  </h4>
-                  <ul className="mt-3 space-y-2.5">
-                    {selected.architecture.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-start gap-2.5 text-sm text-zinc-300"
-                      >
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#CCFF00]" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div>
-                  <h4 className="font-mono text-xs uppercase tracking-widest text-zinc-500">
-                    Code Pattern
-                  </h4>
-                  <pre className="mt-2 overflow-x-auto rounded-2xl border border-white/10 bg-black/80 p-4 font-mono text-xs leading-relaxed text-[#CCFF00]">
-                    <code>{selected.codeSnippet}</code>
+                  <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-500">
+                    CODE PATTERN
+                  </p>
+                  <pre className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-black/75 p-4 font-mono text-xs leading-relaxed text-[#38BDF8]">
+                    <code>{selected.project.codeSnippet}</code>
                   </pre>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 pt-2">
+                {/* Actions */}
+                <div className="flex flex-wrap items-center gap-3 border-t border-white/[0.08] pt-5">
                   <a
-                    href={selected.repoUrl}
+                    href={selected.project.repoUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#CCFF00] px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-black transition-shadow hover:shadow-dev-glow"
+                    className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 font-mono text-xs font-semibold text-black transition-opacity hover:opacity-90"
                   >
                     <Github className="h-3.5 w-3.5" />
                     View on GitHub
                   </a>
                   <a
-                    href={selected.liveUrl}
+                    href={selected.project.liveUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-white hover:bg-white/10"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 py-2.5 font-mono text-xs text-white hover:bg-white/10"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
-                    Explore Repositories
+                    Repositories
                   </a>
                 </div>
               </div>

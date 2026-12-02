@@ -86,8 +86,8 @@ export function DevRobotStage() {
     const trimGeo = new THREE.BoxGeometry(4.52, 0.025, 0.03);
     const trimMat = new THREE.MeshStandardMaterial({
       color: 0x52525b,
-      emissive: 0xccff00,
-      emissiveIntensity: 0.28,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 0.35,
       roughness: 0.3,
       metalness: 0.8,
     });
@@ -152,7 +152,7 @@ export function DevRobotStage() {
     tableGroup.add(dock);
 
     const dockLedGeo = new THREE.BoxGeometry(0.28, 0.015, 0.015);
-    const dockLedMat = new THREE.MeshBasicMaterial({ color: 0xccff00 });
+    const dockLedMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
     const dockLed = new THREE.Mesh(dockLedGeo, dockLedMat);
     dockLed.position.set(1.4, 0.055, 0.55);
     dockLed.rotation.y = -0.28;
@@ -301,8 +301,8 @@ export function DevRobotStage() {
         aria-label="Interactive 3D Build Robot standing on studio table. Click to wave and cycle display mode."
         className="relative h-[360px] w-full max-w-[540px] cursor-pointer sm:h-[430px]"
       />
-      <div className="mt-1 inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/50 px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400">
-        <span className="h-1.5 w-1.5 rounded-full bg-[#CCFF00]" />
+      <div className="mt-1 inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/60 px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
         <span>
           BUILD_UNIT // {FACE_MODES[faceModeIdx].toUpperCase()} — CLICK TO WAVE
         </span>

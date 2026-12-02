@@ -3,18 +3,24 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+} from "framer-motion";
 import {
   Command,
+  FileText,
+  ArrowUpRight,
+  Menu,
+  X,
   Volume2,
   VolumeX,
-  Terminal,
-  Clapperboard,
-  FileText,
 } from "lucide-react";
 import { useWorld } from "@/context/WorldContext";
 import { SITE_CONFIG } from "@/data/portfolio";
-import { Magnetic } from "@/components/ui/Magnetic";
+import { MovingBorderButton } from "@/components/ui/aceternity";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
@@ -30,242 +36,338 @@ export function Navbar() {
     playSfx,
   } = useWorld();
 
-  const [scrolled, setScrolled] = useState(false);
+  const { scrollY } = useScroll();
+  const [compact, setCompact] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<string>("");
+  const [mobileOpen, setMobileOpen] = useState(false);
 
+  const isDevRoute = pathname === "/dev" || (pathname !== "/create" && mode === "dev");
+
+  const navLinks = isDevRoute
+    ? [
+        { label: "About", href: "#dev-about" },
+        { label: "Skills", href: "#dev-skills" },
+        { label: "Projects", href: "#dev-projects" },
+        { label: "Lab", href: "#dev-lab" },
+        { label: "GitHub", href: "#dev-github" },
+      ]
+    : [
+        { label: "Showreel", href: "#creator-showreel" },
+        { label: "Projects", href: "#creator-videos" },
+        { label: "Thumbnails", href: "#creator-thumbnails" },
+        { label: "Reels", href: "#creator-reels" },
+        { label: "Awards", href: "#creator-leadership" },
+      ];
+
+  // Aceternity smart floating navbar: shrinks slightly & subtly hides on fast downward scroll, reappears on scroll up
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    const prev = scrollY.getPrevious() ?? 0;
+    setCompact(latest > 48);
+    if (latest > 260 && latest > prev + 8 && !mobileOpen) {
+      setHidden(true);
+    } else if (latest < prev - 4 || latest <= 120) {
+      setHidden(false);
+    }
+  });
+
+  // Scroll-spy for active section indicator pill
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 36);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    if (pathname === "/") return;
+    const ids = navLinks.map((n) => n.href.replace("#", ""));
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
 
-  // The standalone starting gateway page (`/`) renders its own ultra-minimal editorial header
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]) {
+          setActiveSection(`#${visible[0].target.id}`);
+        }
+      },
+      { rootMargin: "-28% 0px -55% 0px", threshold: [0.1, 0.35] }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, isDevRoute]);
+
+  // Standalone starting gateway (`/`) renders its own minimal editorial header
   if (pathname === "/") return null;
 
   const switchRoute = (target: "dev" | "creator") => {
+    playSfx(target === "dev" ? "switchDev" : "switchCreator");
     setMode(target);
+    setMobileOpen(false);
     const dest = target === "dev" ? "/dev" : "/create";
     if (pathname !== dest) {
       router.push(dest);
     }
   };
 
-  const navLinks =
-    mode === "dev"
-      ? [
-          { label: "Projects", href: "#dev-projects" },
-          { label: "Skills", href: "#dev-skills" },
-          { label: "Exploring", href: "#dev-exploring" },
-          { label: "Lab", href: "#dev-lab" },
-          { label: "GitHub", href: "#dev-github" },
-          { label: "Journey", href: "#timeline" },
-        ]
-      : [
-          { label: "Showreel", href: "#creator-showreel" },
-          { label: "Projects", href: "#creator-videos" },
-          { label: "Thumbnails", href: "#creator-thumbnails" },
-          { label: "Reels", href: "#creator-reels" },
-          { label: "Media Club", href: "#creator-leadership" },
-          { label: "Journey", href: "#timeline" },
-        ];
-
   const scrollToSection = (href: string) => {
     playSfx("click");
+    setMobileOpen(false);
     const id = href.replace("#", "");
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-all duration-500",
-        scrolled ? "py-3" : "py-5"
-      )}
-    >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div
+    <>
+      <motion.header
+        initial={{ y: -28, opacity: 0 }}
+        animate={{
+          y: hidden ? -92 : 0,
+          opacity: hidden ? 0 : 1,
+        }}
+        transition={{ type: "spring", stiffness: 320, damping: 32 }}
+        className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4 sm:pt-5"
+      >
+        <motion.div
+          layout
+          transition={{ type: "spring", stiffness: 360, damping: 34 }}
           className={cn(
-            "flex items-center justify-between rounded-2xl border px-3 py-2 transition-all duration-500 sm:px-4",
-            scrolled
-              ? "border-white/10 bg-[#070709]/85 shadow-2xl backdrop-blur-xl"
-              : "border-transparent bg-transparent"
+            "pointer-events-auto relative flex items-center justify-between gap-2 rounded-full border border-white/[0.11] bg-[#090A0D]/80 px-2.5 py-2 shadow-[0_14px_50px_rgba(0,0,0,0.72)] backdrop-blur-2xl transition-all duration-300 sm:gap-3 sm:px-3",
+            compact ? "w-full max-w-4xl" : "w-full max-w-5xl"
           )}
         >
-          {/* Left: Monogram & Identity */}
-          <Link
-            href="/"
-            onClick={() => playSfx("click")}
-            className="group flex items-center gap-2.5"
-          >
-            <div
-              className={cn(
-                "flex h-9 w-9 items-center justify-center rounded-xl border font-mono text-xs font-bold tracking-tighter transition-all duration-300",
-                mode === "dev"
-                  ? "border-[#CCFF00]/40 bg-[#CCFF00]/10 text-[#CCFF00] group-hover:shadow-dev-glow"
-                  : "border-[#FF2E88]/45 bg-[#FF2E88]/10 text-[#FF2E88] group-hover:shadow-creator-glow"
-              )}
+          {/* Subtle top specular edge highlight (Aceternity glass hairline) */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent"
+          />
+
+          {/* Left: Clean Monogram Back-to-Gateway + Compact World Switcher */}
+          <div className="flex items-center gap-2">
+            <Link
+              href="/"
+              onClick={() => playSfx("click")}
+              title="Return to Gateway"
+              className="group flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] font-mono text-xs font-bold text-white transition-all duration-300 hover:border-white/40 hover:bg-white hover:text-black"
             >
               {SITE_CONFIG.monogram}
-            </div>
-            <div className="hidden flex-col leading-none sm:flex">
-              <span className="text-sm font-semibold tracking-tight text-white">
-                {SITE_CONFIG.name}
-              </span>
-              <span className="mt-0.5 font-mono text-[10px] uppercase tracking-widest text-zinc-400">
-                {mode === "dev" ? "SYS://BUILDER" : "REC://CREATOR"}
-              </span>
-            </div>
-          </Link>
+            </Link>
 
-          {/* Center: Dual World Switcher Pill */}
-          <div className="flex items-center gap-3">
             <div
-              className="relative flex items-center rounded-full border border-white/10 bg-zinc-950/90 p-1"
+              className="relative flex items-center rounded-full border border-white/[0.08] bg-black/60 p-0.5"
               role="tablist"
-              aria-label="World Mode Switcher"
+              aria-label="Switch portfolio realm"
             >
               <button
                 type="button"
                 role="tab"
                 data-cursor-zone="code"
-                aria-selected={mode === "dev"}
+                aria-selected={isDevRoute}
                 onClick={() => switchRoute("dev")}
-                onMouseEnter={() => playSfx("hover")}
                 className={cn(
-                  "relative z-10 flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors sm:px-3.5",
-                  mode === "dev"
-                    ? "text-black"
-                    : "text-zinc-400 hover:text-white"
+                  "relative z-10 rounded-full px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors",
+                  isDevRoute ? "text-black" : "text-zinc-400 hover:text-white"
                 )}
               >
-                {mode === "dev" && (
+                {isDevRoute && (
                   <motion.span
-                    layoutId="world-pill"
-                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 -z-10 rounded-full bg-[#CCFF00] shadow-dev-glow"
+                    layoutId="nav-world-indicator"
+                    transition={{ type: "spring", stiffness: 450, damping: 34 }}
+                    className="absolute inset-0 -z-10 rounded-full bg-white"
                   />
                 )}
-                <Terminal className="h-3.5 w-3.5" />
-                <span>BUILD</span>
+                Build
               </button>
-
               <button
                 type="button"
                 role="tab"
                 data-cursor-zone="content"
-                aria-selected={mode === "creator"}
+                aria-selected={!isDevRoute}
                 onClick={() => switchRoute("creator")}
-                onMouseEnter={() => playSfx("hover")}
                 className={cn(
-                  "relative z-10 flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors sm:px-3.5",
-                  mode === "creator"
-                    ? "text-white"
-                    : "text-zinc-400 hover:text-white"
+                  "relative z-10 rounded-full px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors",
+                  !isDevRoute ? "text-black" : "text-zinc-400 hover:text-white"
                 )}
               >
-                {mode === "creator" && (
+                {!isDevRoute && (
                   <motion.span
-                    layoutId="world-pill"
-                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-[#FF2E88] to-[#FF6B35] shadow-creator-glow"
+                    layoutId="nav-world-indicator"
+                    transition={{ type: "spring", stiffness: 450, damping: 34 }}
+                    className="absolute inset-0 -z-10 rounded-full bg-white"
                   />
                 )}
-                <Clapperboard className="h-3.5 w-3.5" />
-                <span>CREATE</span>
+                Create
               </button>
             </div>
+          </div>
 
-            {/* Section quick links (desktop) */}
-            <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
-              {navLinks.map((item) => (
+          {/* Center: Aceternity Sliding Magnetic Hover Pill Navigation */}
+          <nav
+            aria-label="Section navigation"
+            onMouseLeave={() => setHoveredNav(null)}
+            className="hidden items-center gap-0.5 md:flex"
+          >
+            {navLinks.map((item) => {
+              const isActive = activeSection === item.href;
+              const isHovered = hoveredNav === item.href;
+
+              return (
                 <button
                   key={item.href}
                   type="button"
+                  onMouseEnter={() => {
+                    setHoveredNav(item.href);
+                    playSfx("hover");
+                  }}
                   onClick={() => scrollToSection(item.href)}
-                  onMouseEnter={() => playSfx("hover")}
-                  className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-zinc-400 transition-colors hover:bg-white/5 hover:text-white"
+                  className={cn(
+                    "relative rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200",
+                    isActive || isHovered
+                      ? "text-white"
+                      : "text-zinc-400 hover:text-white"
+                  )}
                 >
-                  {item.label}
+                  {isHovered && (
+                    <motion.span
+                      layoutId="nav-hover-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 -z-10 rounded-full bg-white/[0.09]"
+                    />
+                  )}
+                  <span className="flex items-center gap-1.5">
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-active-dot"
+                        className="h-1 w-1 rounded-full bg-[#38BDF8]"
+                      />
+                    )}
+                    {item.label}
+                  </span>
                 </button>
-              ))}
-            </nav>
-          </div>
+              );
+            })}
+          </nav>
 
-          {/* Right: Sound, Cmd+K, Resume, Contact */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* Sound Engine toggle */}
+          {/* Right: Quiet Utilities + Aceternity Moving-Border Contact CTA */}
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={toggleSound}
-              title={soundEnabled ? "Mute UI Sound Engine" : "Enable UI Sound Engine"}
-              aria-label={soundEnabled ? "Mute UI Sound Engine" : "Enable UI Sound Engine"}
-              className={cn(
-                "flex h-9 w-9 items-center justify-center rounded-xl border transition-all",
-                soundEnabled
-                  ? mode === "dev"
-                    ? "border-[#CCFF00]/40 bg-[#CCFF00]/10 text-[#CCFF00]"
-                    : "border-[#FF2E88]/40 bg-[#FF2E88]/10 text-[#FF2E88]"
-                  : "border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/20 hover:text-white"
-              )}
+              aria-label={soundEnabled ? "Mute audio" : "Enable audio"}
+              className="hidden h-8 w-8 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-white/[0.07] hover:text-white sm:flex"
             >
               {soundEnabled ? (
-                <Volume2 className="h-4 w-4" />
+                <Volume2 className="h-3.5 w-3.5 text-white" />
               ) : (
-                <VolumeX className="h-4 w-4" />
+                <VolumeX className="h-3.5 w-3.5" />
               )}
             </button>
 
-            {/* Command Palette button */}
-            <button
-              type="button"
-              onClick={() => {
-                playSfx("paletteOpen");
-                setCommandOpen(true);
-              }}
-              aria-label="Open Command Palette"
-              className="flex h-9 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-2.5 font-mono text-xs text-zinc-300 transition-all hover:border-white/25 hover:bg-white/[0.07] hover:text-white"
-            >
-              <Command className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">K</span>
-            </button>
-
-            {/* Resume preview */}
             <button
               type="button"
               onClick={() => {
                 playSfx("click");
                 setResumeOpen(true);
               }}
+              aria-label="Open Resume"
               title="View Resume"
-              aria-label="View Resume"
-              className="hidden h-9 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-2.5 font-mono text-xs text-zinc-300 transition-all hover:border-white/25 hover:text-white md:flex"
+              className="hidden h-8 items-center gap-1 rounded-full px-2.5 font-mono text-[11px] text-zinc-400 transition-colors hover:bg-white/[0.07] hover:text-white lg:flex"
             >
               <FileText className="h-3.5 w-3.5" />
               <span>CV</span>
             </button>
 
-            {/* Primary CTA */}
-            <Magnetic strength={0.22}>
-              <button
-                type="button"
-                onClick={() => scrollToSection("#contact")}
-                className={cn(
-                  "rounded-xl px-3.5 py-2 font-mono text-[11px] font-bold uppercase tracking-wider transition-all sm:px-4",
-                  mode === "dev"
-                    ? "bg-[#CCFF00] text-black hover:shadow-dev-glow"
-                    : "bg-gradient-to-r from-[#FF2E88] to-[#FF6B35] text-white hover:shadow-creator-glow"
-                )}
-              >
-                Hire Me
-              </button>
-            </Magnetic>
+            <button
+              type="button"
+              onClick={() => {
+                playSfx("paletteOpen");
+                setCommandOpen(true);
+              }}
+              aria-label="Command Palette"
+              title="Command Palette (Ctrl+K)"
+              className="hidden h-8 items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 font-mono text-[10px] text-zinc-400 transition-colors hover:border-white/25 hover:text-white sm:flex"
+            >
+              <Command className="h-3 w-3" />
+              <span>K</span>
+            </button>
+
+            <MovingBorderButton
+              onClick={() => scrollToSection("#contact")}
+              beamColor={isDevRoute ? "#38BDF8" : "#FF2E88"}
+              innerClassName="px-4 py-1.5 text-[11px]"
+            >
+              <span>Contact</span>
+              <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </MovingBorderButton>
+
+            {/* Mobile menu toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileOpen((o) => !o)}
+              aria-label="Toggle navigation menu"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-zinc-200 md:hidden"
+            >
+              {mobileOpen ? (
+                <X className="h-4 w-4" />
+              ) : (
+                <Menu className="h-4 w-4" />
+              )}
+            </button>
           </div>
-        </div>
-      </div>
-    </header>
+        </motion.div>
+      </motion.header>
+
+      {/* Mobile Floating Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            key="mobile-nav"
+            initial={{ opacity: 0, y: -12, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.97 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-x-4 top-20 z-40 rounded-3xl border border-white/12 bg-[#0A0B0E]/95 p-4 shadow-2xl backdrop-blur-2xl md:hidden"
+          >
+            <div className="flex flex-col gap-1">
+              {navLinks.map((item) => (
+                <button
+                  key={item.href}
+                  type="button"
+                  onClick={() => scrollToSection(item.href)}
+                  className="flex items-center justify-between rounded-2xl px-4 py-3 text-left text-sm font-medium text-zinc-200 hover:bg-white/[0.06] hover:text-white"
+                >
+                  <span>{item.label}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-zinc-500" />
+                </button>
+              ))}
+              <div className="mt-2 flex items-center gap-2 border-t border-white/10 pt-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    setResumeOpen(true);
+                  }}
+                  className="flex-1 rounded-xl border border-white/10 bg-white/[0.04] py-2.5 font-mono text-xs text-zinc-200"
+                >
+                  View CV
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    setCommandOpen(true);
+                  }}
+                  className="flex-1 rounded-xl border border-white/10 bg-white/[0.04] py-2.5 font-mono text-xs text-zinc-200"
+                >
+                  Search (⌘K)
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

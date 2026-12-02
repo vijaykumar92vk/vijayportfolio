@@ -4,12 +4,11 @@ import React, { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRightLeft, Terminal, Clapperboard } from "lucide-react";
+import { ArrowLeft, ArrowRightLeft, Clapperboard } from "lucide-react";
 import { useWorld } from "@/context/WorldContext";
 import { WorldMode } from "@/data/portfolio";
 import { PortraitMosaicLanding } from "@/components/hero/PortraitMosaicLanding";
 import { DevWorld } from "@/components/dev/DevWorld";
-import { DevRobotStage } from "@/components/dev/DevRobotStage";
 import { CreatorWorld } from "@/components/creator/CreatorWorld";
 import { ScrollTimeline } from "@/components/shared/ScrollTimeline";
 import { TestimonialsMarquee } from "@/components/shared/TestimonialsMarquee";
@@ -42,110 +41,57 @@ export function PortfolioExperience({
 
   return (
     <main className="relative min-h-screen">
-      {/* Reference Mosaic Portrait Landing on `/` or Direct World Header on `/dev` and `/create` */}
+      {/* Reference Mosaic Portrait Landing on `/` or Direct World Header on `/create` (BUILD renders its own integrated DevHeroSection) */}
       {showSplitHero ? (
         <PortraitMosaicLanding />
-      ) : (
+      ) : activeWorld === "creator" ? (
         <section
-          data-cursor-zone={activeWorld === "dev" ? "code" : "content"}
+          data-cursor-zone="content"
           className="relative overflow-hidden border-b border-white/10 pb-12 pt-28 sm:pt-32"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {activeWorld === "dev" ? (
-              <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-                <div className="lg:col-span-6">
-                  <div className="mb-5">
-                    <Link
-                      href="/"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-zinc-400 transition-colors hover:border-white/35 hover:text-white"
-                    >
-                      <ArrowLeft className="h-3.5 w-3.5" />
-                      Back to Gateway
-                    </Link>
-                  </div>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-[#CCFF00]/40 bg-[#CCFF00]/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#CCFF00]">
-                    <Terminal className="h-3.5 w-3.5" />
-                    BUILD // B.TECH CSE (AI &amp; ML) · NIAT × YENEPOYA
-                  </span>
-                  <h1 className="mt-4 font-display text-6xl leading-[0.9] tracking-wider text-white sm:text-8xl">
-                    ENGINEERED FOR THE WEB.
-                  </h1>
-                  <p className="mt-4 max-w-lg text-sm leading-relaxed text-zinc-400 sm:text-base">
-                    2nd-year Computer Science Engineering (AI &amp; ML) student
-                    building practical full-stack web apps, strengthening C++
-                    &amp; DSA, and exploring Remotion programmatic video &amp;
-                    AI editing automation.
-                  </p>
-                  <div className="mt-6 flex flex-wrap gap-2">
-                    {[
-                      { label: "Projects", href: "#dev-projects" },
-                      { label: "Skills Stack", href: "#dev-skills" },
-                      { label: "Exploring & Goals", href: "#dev-exploring" },
-                      { label: "Interactive Lab", href: "#dev-lab" },
-                      { label: "Live GitHub", href: "#dev-github" },
-                    ].map((pill) => (
-                      <a
-                        key={pill.href}
-                        href={pill.href}
-                        className="rounded-xl border border-white/15 bg-white/[0.03] px-3.5 py-2 font-mono text-xs text-zinc-300 transition-colors hover:border-[#CCFF00]/60 hover:text-[#CCFF00]"
-                      >
-                        {pill.label}
-                      </a>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Live 3D Build Robot Standing on Studio Table */}
-                <div className="lg:col-span-6">
-                  <DevRobotStage />
-                </div>
-              </div>
-            ) : (
-              <div>
-                <div className="mb-5">
-                  <Link
-                    href="/"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-zinc-400 transition-colors hover:border-white/35 hover:text-white"
-                  >
-                    <ArrowLeft className="h-3.5 w-3.5" />
-                    Back to Gateway
-                  </Link>
-                </div>
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#FF2E88]/40 bg-[#FF2E88]/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#FF2E88]">
-                  <Clapperboard className="h-3.5 w-3.5" />
-                  CREATE // CONTENT CREATOR · VP, NIAT MEDIA CLUB
-                </span>
-                <h1 className="mt-4 font-display text-6xl tracking-wider text-white sm:text-8xl">
-                  STORIES IN MOTION.
-                </h1>
-                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-                  Visual storyteller, travel filmmaker, video editor &amp; GRIT
-                  Award 2026 recipient crafting travel films, college life
-                  series, campus event productions, thumbnails, and motion
-                  experiments.
-                </p>
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {[
-                    { label: "Showreel", href: "#creator-showreel" },
-                    { label: "Creative Projects", href: "#creator-videos" },
-                    { label: "Thumbnails", href: "#creator-thumbnails" },
-                    { label: "Reels Deck", href: "#creator-reels" },
-                    { label: "Media Club & Awards", href: "#creator-leadership" },
-                  ].map((pill) => (
-                    <a
-                      key={pill.href}
-                      href={pill.href}
-                      className="rounded-xl border border-white/15 bg-white/[0.03] px-3.5 py-2 font-mono text-xs text-zinc-300 transition-colors hover:border-[#FF2E88]/60 hover:text-[#FF2E88]"
-                    >
-                      {pill.label}
-                    </a>
-                  ))}
-                </div>
-              </div>
-            )}
+            <div className="mb-5">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-zinc-400 transition-colors hover:border-white/35 hover:text-white"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back to Gateway
+              </Link>
+            </div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#FF2E88]/40 bg-[#FF2E88]/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#FF2E88]">
+              <Clapperboard className="h-3.5 w-3.5" />
+              CREATE // CONTENT CREATOR · VP, NIAT MEDIA CLUB
+            </span>
+            <h1 className="mt-4 font-display text-6xl tracking-wider text-white sm:text-8xl">
+              STORIES IN MOTION.
+            </h1>
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+              Visual storyteller, travel filmmaker, video editor &amp; GRIT
+              Award 2026 recipient crafting travel films, college life
+              series, campus event productions, thumbnails, and motion
+              experiments.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {[
+                { label: "Showreel", href: "#creator-showreel" },
+                { label: "Creative Projects", href: "#creator-videos" },
+                { label: "Thumbnails", href: "#creator-thumbnails" },
+                { label: "Reels Deck", href: "#creator-reels" },
+                { label: "Media Club & Awards", href: "#creator-leadership" },
+              ].map((pill) => (
+                <a
+                  key={pill.href}
+                  href={pill.href}
+                  className="rounded-xl border border-white/15 bg-white/[0.03] px-3.5 py-2 font-mono text-xs text-zinc-300 transition-colors hover:border-[#FF2E88]/60 hover:text-[#FF2E88]"
+                >
+                  {pill.label}
+                </a>
+              ))}
+            </div>
           </div>
         </section>
-      )}
+      ) : null}
 
       {/* Active World Showcase Stage */}
       <div id="world-stage" className="relative scroll-mt-20">

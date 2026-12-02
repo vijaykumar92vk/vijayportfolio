@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, useMotionValue } from "framer-motion";
 import {
-  FlaskConical,
   Terminal as TerminalIcon,
   Sliders,
   Sparkles,
@@ -12,13 +11,14 @@ import {
 } from "lucide-react";
 import { useWorld } from "@/context/WorldContext";
 import { Magnetic } from "@/components/ui/Magnetic";
+import { SpotlightCard } from "@/components/ui/aceternity";
 import { cn } from "@/lib/utils";
 
-/* 1. Interactive Flow-Field Shader Canvas Toy */
+/* 1. Interactive Flow-Field Canvas Toy */
 function ShaderFlowToy() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [speed, setSpeed] = useState(1.2);
-  const [palette, setPalette] = useState<"lime" | "cyan" | "dual">("dual");
+  const [speed, setSpeed] = useState(1.1);
+  const [palette, setPalette] = useState<"sky" | "white" | "dual">("dual");
   const configRef = useRef({ speed, palette, mx: -999, my: -999 });
 
   useEffect(() => {
@@ -38,7 +38,7 @@ function ShaderFlowToy() {
     canvas.width = w;
     canvas.height = h;
 
-    const nodes = Array.from({ length: 90 }, () => ({
+    const nodes = Array.from({ length: 88 }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
       vx: 0,
@@ -50,7 +50,7 @@ function ShaderFlowToy() {
 
     const loop = () => {
       t += 0.014 * configRef.current.speed;
-      ctx.fillStyle = "rgba(5, 7, 9, 0.16)";
+      ctx.fillStyle = "rgba(6, 7, 10, 0.16)";
       ctx.fillRect(0, 0, w, h);
 
       const { mx, my, palette: pal, speed: spd } = configRef.current;
@@ -58,15 +58,15 @@ function ShaderFlowToy() {
       for (const n of nodes) {
         const angle =
           Math.sin(n.x * 0.015 + t) * Math.cos(n.y * 0.015 - t) * Math.PI * 2;
-        n.vx = Math.cos(angle) * 1.4 * spd;
-        n.vy = Math.sin(angle) * 1.4 * spd;
+        n.vx = Math.cos(angle) * 1.35 * spd;
+        n.vy = Math.sin(angle) * 1.35 * spd;
 
         const dx = n.x - mx;
         const dy = n.y - my;
         const dist = Math.hypot(dx, dy);
         if (dist < 85 && dist > 1) {
-          n.vx += (dx / dist) * 2.8;
-          n.vy += (dy / dist) * 2.8;
+          n.vx += (dx / dist) * 2.6;
+          n.vy += (dy / dist) * 2.6;
         }
 
         n.x += n.vx;
@@ -78,22 +78,22 @@ function ShaderFlowToy() {
         if (n.y > h) n.y = 0;
 
         ctx.beginPath();
-        ctx.arc(n.x, n.y, 1.8, 0, Math.PI * 2);
+        ctx.arc(n.x, n.y, 1.7, 0, Math.PI * 2);
         ctx.fillStyle =
-          pal === "lime"
-            ? "#CCFF00"
-            : pal === "cyan"
-            ? "#00E5FF"
+          pal === "sky"
+            ? "#38BDF8"
+            : pal === "white"
+            ? "#E4E4E7"
             : n.huePick
-            ? "#CCFF00"
-            : "#00E5FF";
+            ? "#38BDF8"
+            : "#A78BFA";
         ctx.fill();
       }
 
       rafId = requestAnimationFrame(loop);
     };
 
-    ctx.fillStyle = "#050709";
+    ctx.fillStyle = "#06070A";
     ctx.fillRect(0, 0, w, h);
     rafId = requestAnimationFrame(loop);
 
@@ -102,53 +102,51 @@ function ShaderFlowToy() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#050709]">
+      <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#06070A]">
         <canvas
           ref={canvasRef}
           onMouseMove={(e) => {
             const rect = e.currentTarget.getBoundingClientRect();
-            configRef.current.mx =
-              ((e.clientX - rect.left) / rect.width) * 520;
-            configRef.current.my =
-              ((e.clientY - rect.top) / rect.height) * 280;
+            configRef.current.mx = ((e.clientX - rect.left) / rect.width) * 520;
+            configRef.current.my = ((e.clientY - rect.top) / rect.height) * 280;
           }}
           onMouseLeave={() => {
             configRef.current.mx = -999;
             configRef.current.my = -999;
           }}
-          className="h-64 w-full cursor-crosshair object-cover"
+          className="h-64 w-full object-cover"
         />
-        <span className="pointer-events-none absolute left-3 top-3 rounded-md bg-black/70 px-2 py-1 font-mono text-[10px] text-zinc-300">
-          MOVE CURSOR TO REPEL FIELD
+        <span className="pointer-events-none absolute left-3 top-3 rounded-full border border-white/10 bg-black/75 px-3 py-1 font-mono text-[10px] text-zinc-300 backdrop-blur-md">
+          Move cursor to deflect flow field
         </span>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/10 bg-black/50 p-3">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/[0.07] bg-black/45 px-4 py-3">
         <label className="flex items-center gap-3 font-mono text-xs text-zinc-400">
           <span>VELOCITY</span>
           <input
             type="range"
             min={0.4}
-            max={2.6}
+            max={2.4}
             step={0.1}
             value={speed}
             onChange={(e) => setSpeed(Number(e.target.value))}
-            className="w-28 accent-[#CCFF00]"
+            className="w-28 accent-[#38BDF8]"
           />
           <span className="text-white">{speed.toFixed(1)}x</span>
         </label>
 
         <div className="flex items-center gap-1.5">
-          {(["lime", "cyan", "dual"] as const).map((p) => (
+          {(["sky", "white", "dual"] as const).map((p) => (
             <button
               key={p}
               type="button"
               onClick={() => setPalette(p)}
               className={cn(
-                "rounded-lg px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider transition-colors",
+                "rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-wider transition-colors",
                 palette === p
-                  ? "bg-[#CCFF00] font-bold text-black"
-                  : "bg-white/5 text-zinc-400 hover:text-white"
+                  ? "bg-white font-semibold text-black"
+                  : "bg-white/[0.05] text-zinc-400 hover:text-white"
               )}
             >
               {p}
@@ -160,10 +158,10 @@ function ShaderFlowToy() {
   );
 }
 
-/* 2. Micro-Interactions & Spring Physics Showcase */
+/* 2. Spring & Cipher Micro-Interactions */
 function MicroInteractionsToy() {
   const { playSfx } = useWorld();
-  const [scrambleText, setScrambleText] = useState("DEPLOY_SYSTEM");
+  const [scrambleText, setScrambleText] = useState("DEPLOY_BUILD");
   const dragX = useMotionValue(0);
   const dragY = useMotionValue(0);
   const [coords, setCoords] = useState({ x: 0, y: 0 });
@@ -171,7 +169,7 @@ function MicroInteractionsToy() {
 
   const runScramble = () => {
     playSfx("click");
-    const target = "SHIPPED_AT_60FPS";
+    const target = "SHIPPED_CLEANLY";
     const chars = "!<>-_\\/[]{}—=+*^?#01";
     let frame = 0;
     const interval = window.setInterval(() => {
@@ -188,20 +186,19 @@ function MicroInteractionsToy() {
       frame += 1;
       if (frame > target.length) {
         window.clearInterval(interval);
-        window.setTimeout(() => setScrambleText("DEPLOY_SYSTEM"), 1600);
+        window.setTimeout(() => setScrambleText("DEPLOY_BUILD"), 1600);
       }
     }, 32);
   };
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      {/* Spring Draggable Physics Box */}
       <div
         ref={containerRef}
-        className="relative flex h-64 flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[#050709] p-4"
+        className="relative flex h-64 flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/[0.08] bg-[#06070A] p-4"
       >
         <span className="absolute left-3 top-3 font-mono text-[10px] uppercase tracking-widest text-zinc-500">
-          DRAG SPRING ELASTICITY
+          SPRING ELASTICITY
         </span>
         <motion.div
           drag
@@ -217,44 +214,39 @@ function MicroInteractionsToy() {
           }
           onDragEnd={() => setCoords({ x: 0, y: 0 })}
           whileTap={{ scale: 0.93 }}
-          data-cursor="drag"
-          data-cursor-text="PULL"
-          className="flex h-24 w-24 cursor-grab items-center justify-center rounded-2xl border border-[#00E5FF]/60 bg-gradient-to-br from-[#00E5FF]/20 to-[#CCFF00]/20 font-mono text-xs font-bold text-white shadow-cyan-glow active:cursor-grabbing"
+          className="flex h-24 w-24 cursor-grab items-center justify-center rounded-2xl border border-white/20 bg-white/[0.06] font-mono text-xs font-semibold text-white backdrop-blur-md active:cursor-grabbing"
         >
-          PULL ME
+          DRAG ME
         </motion.div>
-        <span className="absolute bottom-3 font-mono text-[10px] text-[#00E5FF]">
+        <span className="absolute bottom-3 font-mono text-[10px] text-[#38BDF8]">
           Δx: {coords.x}px · Δy: {coords.y}px
         </span>
       </div>
 
-      {/* Scramble Cipher + Magnetic Pull Buttons */}
-      <div className="flex h-64 flex-col items-center justify-center gap-5 rounded-2xl border border-white/10 bg-[#050709] p-5">
-        <Magnetic strength={0.35}>
+      <div className="flex h-64 flex-col items-center justify-center gap-5 rounded-2xl border border-white/[0.08] bg-[#06070A] p-5">
+        <Magnetic strength={0.3}>
           <button
             type="button"
             onClick={runScramble}
-            className="rounded-xl border border-[#CCFF00]/50 bg-[#CCFF00]/10 px-5 py-3 font-mono text-xs font-bold tracking-widest text-[#CCFF00] transition-all hover:bg-[#CCFF00] hover:text-black hover:shadow-dev-glow"
+            className="rounded-full border border-white/20 bg-white/[0.05] px-6 py-3 font-mono text-xs font-semibold tracking-widest text-white transition-all hover:border-white hover:bg-white hover:text-black"
           >
             {scrambleText}
           </button>
         </Magnetic>
 
-        <Magnetic strength={0.38}>
+        <Magnetic strength={0.32}>
           <button
             type="button"
             onClick={() => playSfx("switchDev")}
-            className="group relative overflow-hidden rounded-full border border-white/15 bg-white/5 px-6 py-2.5 font-mono text-xs text-white transition-all hover:border-[#00E5FF]"
+            className="inline-flex items-center gap-2 rounded-full border border-[#38BDF8]/35 bg-[#38BDF8]/10 px-6 py-2.5 font-mono text-xs text-[#38BDF8] transition-colors hover:bg-[#38BDF8] hover:text-black"
           >
-            <span className="relative z-10 flex items-center gap-2">
-              <Sparkles className="h-3.5 w-3.5 text-[#00E5FF]" />
-              Magnetic Gravity Pull
-            </span>
+            <Sparkles className="h-3.5 w-3.5" />
+            Magnetic Pull
           </button>
         </Magnetic>
 
         <p className="text-center font-mono text-[10px] text-zinc-500">
-          Hover & click to test kinetic cipher + spring attraction
+          Hover &amp; click to test kinetic cipher + spring attraction
         </p>
       </div>
     </div>
@@ -269,7 +261,7 @@ function TerminalToy() {
   const [lines, setLines] = useState<{ type: "cmd" | "out"; text: string }[]>([
     {
       type: "out",
-      text: "VijayOS v2.6 — Type 'help' to list interactive commands.",
+      text: "VijayOS v2.6 — Type 'help' or click a command chip below.",
     },
   ]);
 
@@ -304,7 +296,7 @@ function TerminalToy() {
       response =
         "MERN full-stack apps · C++ DSA · Practical AI/ML · Remotion programmatic video · Automated editing pipelines";
     } else if (cmd === "mode create") {
-      response = "Switching reality matrix -> /create (Content World)...";
+      response = "Switching realm -> /create (Content World)...";
       window.setTimeout(() => {
         setMode("creator");
         router.push("/create");
@@ -322,21 +314,19 @@ function TerminalToy() {
   };
 
   return (
-    <div className="flex h-72 flex-col justify-between rounded-2xl border border-white/10 bg-[#050709] p-4 font-mono text-xs">
+    <div className="flex h-72 flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#06070A] p-5 font-mono text-xs">
       <div className="space-y-1.5 overflow-y-auto pr-1">
         {lines.map((l, i) => (
           <div
             key={i}
-            className={
-              l.type === "cmd" ? "text-[#CCFF00]" : "text-zinc-300"
-            }
+            className={l.type === "cmd" ? "text-[#38BDF8]" : "text-zinc-300"}
           >
             {l.text}
           </div>
         ))}
       </div>
 
-      <div className="space-y-2.5 border-t border-white/10 pt-3">
+      <div className="space-y-2.5 border-t border-white/[0.08] pt-3">
         <div className="flex flex-wrap gap-1.5">
           {[
             "whoami",
@@ -346,16 +336,15 @@ function TerminalToy() {
             "exploring",
             "mode create",
           ].map((chip) => (
-              <button
-                key={chip}
-                type="button"
-                onClick={() => runCommand(chip)}
-                className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] text-zinc-400 transition-colors hover:border-[#CCFF00]/40 hover:text-[#CCFF00]"
-              >
-                {chip}
-              </button>
-            )
-          )}
+            <button
+              key={chip}
+              type="button"
+              onClick={() => runCommand(chip)}
+              className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 text-[10px] text-zinc-400 transition-colors hover:border-white/30 hover:text-white"
+            >
+              {chip}
+            </button>
+          ))}
         </div>
 
         <form
@@ -366,7 +355,7 @@ function TerminalToy() {
           }}
           className="flex items-center gap-2"
         >
-          <span className="text-[#00E5FF]">$</span>
+          <span className="text-[#38BDF8]">$</span>
           <input
             type="text"
             value={input}
@@ -390,33 +379,35 @@ function TerminalToy() {
 
 export function LabSection() {
   const { playSfx } = useWorld();
-  const [activeTab, setActiveTab] = useState<"shader" | "motion" | "terminal">(
-    "shader"
+  const [activeTab, setActiveTab] = useState<"terminal" | "shader" | "motion">(
+    "terminal"
   );
 
   const tabs = [
-    { id: "shader" as const, label: "Flow Field Canvas", icon: Sliders },
-    { id: "motion" as const, label: "Spring & Cipher UI", icon: Sparkles },
     { id: "terminal" as const, label: "CLI Sandbox", icon: TerminalIcon },
+    { id: "shader" as const, label: "Flow Canvas", icon: Sliders },
+    { id: "motion" as const, label: "Spring UI", icon: Sparkles },
   ];
 
   return (
-    <section id="dev-lab" className="relative py-20 sm:py-24">
+    <section
+      id="dev-lab"
+      className="relative border-b border-white/[0.07] bg-[#060608] py-24 sm:py-28"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div className="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
-            <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-[#00E5FF]">
-              <FlaskConical className="h-4 w-4" />
-              04 // INTERACTIVE LAB
+            <span className="font-mono text-xs uppercase tracking-[0.24em] text-zinc-500">
+              04 // INTERACTIVE PLAYGROUND
             </span>
-            <h2 className="mt-3 text-4xl font-bold tracking-tight text-white sm:text-5xl">
-              Playable code{" "}
-              <span className="text-[#CCFF00]">experiments.</span>
+            <h2 className="mt-3 text-4xl font-bold tracking-[-0.03em] text-white sm:text-5xl">
+              Mini code{" "}
+              <span className="text-[#38BDF8]">sandbox.</span>
             </h2>
           </div>
 
-          {/* Tab pills */}
-          <div className="flex flex-wrap gap-2">
+          {/* Aceternity Sliding Pill Tabs */}
+          <div className="inline-flex rounded-full border border-white/[0.09] bg-[#0A0B0E] p-1">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
@@ -429,12 +420,21 @@ export function LabSection() {
                     setActiveTab(tab.id);
                   }}
                   className={cn(
-                    "inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 font-mono text-xs transition-all",
-                    active
-                      ? "border-[#CCFF00] bg-[#CCFF00] font-bold text-black shadow-dev-glow"
-                      : "border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/25 hover:text-white"
+                    "relative z-10 inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-mono text-xs transition-colors",
+                    active ? "text-black" : "text-zinc-400 hover:text-white"
                   )}
                 >
+                  {active && (
+                    <motion.span
+                      layoutId="lab-active-tab"
+                      transition={{
+                        type: "spring",
+                        stiffness: 420,
+                        damping: 32,
+                      }}
+                      className="absolute inset-0 -z-10 rounded-full bg-white"
+                    />
+                  )}
                   <Icon className="h-3.5 w-3.5" />
                   {tab.label}
                 </button>
@@ -443,11 +443,14 @@ export function LabSection() {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-white/10 bg-[#0A0D0F]/90 p-5 sm:p-7">
+        <SpotlightCard
+          spotlightColor="rgba(56, 189, 248, 0.08)"
+          className="p-5 sm:p-7"
+        >
+          {activeTab === "terminal" && <TerminalToy />}
           {activeTab === "shader" && <ShaderFlowToy />}
           {activeTab === "motion" && <MicroInteractionsToy />}
-          {activeTab === "terminal" && <TerminalToy />}
-        </div>
+        </SpotlightCard>
       </div>
     </section>
   );

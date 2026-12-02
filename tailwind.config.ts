@@ -41,6 +41,8 @@ const config: Config = {
         "pulse-slow": "pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite",
         "spin-slow": "spin 24s linear infinite",
         "spin-reverse-slow": "spin-reverse 30s linear infinite",
+        spotlight: "spotlight 2s ease .45s 1 forwards",
+        "border-spin": "border-spin 4s linear infinite",
       },
       keyframes: {
         "marquee-left": {
@@ -54,6 +56,20 @@ const config: Config = {
         "spin-reverse": {
           "0%": { transform: "rotate(360deg)" },
           "100%": { transform: "rotate(0deg)" },
+        },
+        spotlight: {
+          "0%": {
+            opacity: "0",
+            transform: "translate(-72%, -62%) scale(0.5)",
+          },
+          "100%": {
+            opacity: "1",
+            transform: "translate(-50%,-40%) scale(1)",
+          },
+        },
+        "border-spin": {
+          "0%": { transform: "rotate(0deg)" },
+          "100%": { transform: "rotate(360deg)" },
         },
       },
       boxShadow: {

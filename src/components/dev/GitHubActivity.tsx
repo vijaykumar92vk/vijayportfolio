@@ -6,10 +6,10 @@ import {
   Star,
   GitFork,
   GitCommitHorizontal,
-  ExternalLink,
-  Activity,
+  ArrowUpRight,
 } from "lucide-react";
 import { SITE_CONFIG } from "@/data/portfolio";
+import { SpotlightCard } from "@/components/ui/aceternity";
 
 interface GitHubData {
   source: "live" | "fallback";
@@ -46,10 +46,10 @@ interface GitHubData {
 
 const LEVEL_COLORS: Record<number, string> = {
   0: "bg-white/[0.04]",
-  1: "bg-[#CCFF00]/25",
-  2: "bg-[#CCFF00]/45",
-  3: "bg-[#CCFF00]/75",
-  4: "bg-[#CCFF00]",
+  1: "bg-[#38BDF8]/25",
+  2: "bg-[#38BDF8]/45",
+  3: "bg-[#38BDF8]/75",
+  4: "bg-white",
 };
 
 export function GitHubActivity() {
@@ -73,17 +73,19 @@ export function GitHubActivity() {
   }, []);
 
   return (
-    <section id="dev-github" className="relative py-20 sm:py-24">
+    <section
+      id="dev-github"
+      className="relative bg-[#060608] py-24 sm:py-28"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-[#CCFF00]">
-              <Activity className="h-4 w-4" />
-              05 // LIVE GITHUB TELEMETRY
+            <span className="font-mono text-xs uppercase tracking-[0.24em] text-zinc-500">
+              05 // LIVE GITHUB ACTIVITY
             </span>
-            <h2 className="mt-3 text-4xl font-bold tracking-tight text-white sm:text-5xl">
+            <h2 className="mt-3 text-4xl font-bold tracking-[-0.03em] text-white sm:text-5xl">
               Shipping in{" "}
-              <span className="text-[#00E5FF]">public.</span>
+              <span className="text-[#38BDF8]">public.</span>
             </h2>
           </div>
 
@@ -91,64 +93,62 @@ export function GitHubActivity() {
             href={data?.profile.htmlUrl || SITE_CONFIG.socials.github}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 self-start rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 font-mono text-xs text-white transition-colors hover:border-[#CCFF00]/50 hover:text-[#CCFF00]"
+            className="inline-flex items-center gap-2 self-start rounded-full border border-white/15 bg-white/[0.03] px-4 py-2 font-mono text-xs text-zinc-200 transition-colors hover:border-white hover:bg-white hover:text-black"
           >
-            <Github className="h-4 w-4" />@{SITE_CONFIG.githubUsername}
-            <ExternalLink className="h-3.5 w-3.5" />
+            <Github className="h-3.5 w-3.5" />
+            <span>@{SITE_CONFIG.githubUsername}</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
         </div>
 
-        {/* Status + Metrics Row */}
+        {/* Clean Stats Row */}
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {[
             {
               label: "Public Repos",
-              value: data ? String(data.profile.publicRepos) : "28",
+              value: data ? String(data.profile.publicRepos) : "12",
             },
             {
               label: "Total Stars",
-              value: data ? String(data.profile.totalStars) : "184",
+              value: data ? String(data.profile.totalStars) : "16",
             },
             {
               label: "Followers",
-              value: data ? String(data.profile.followers) : "142",
+              value: data ? String(data.profile.followers) : "24",
             },
             {
-              label: "API Telemetry",
-              value: data?.source === "live" ? "LIVE SYNC" : "ACTIVE",
+              label: "Sync Status",
+              value: data?.source === "live" ? "Live API" : "Active",
               pulse: true,
             },
           ].map((stat) => (
-            <div
-              key={stat.label}
-              className="rounded-2xl border border-white/10 bg-[#0A0D0F]/90 p-5"
-            >
-              <div className="flex items-center gap-2 font-mono text-2xl font-bold text-white sm:text-3xl">
+            <SpotlightCard key={stat.label} className="p-5">
+              <div className="flex items-center gap-2 font-sans text-2xl font-bold text-white sm:text-3xl">
                 {stat.pulse && (
-                  <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#CCFF00]" />
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
                 )}
-                <span className={stat.pulse ? "text-[#CCFF00] text-lg" : ""}>
+                <span className={stat.pulse ? "font-mono text-base text-emerald-300" : ""}>
                   {stat.value}
                 </span>
               </div>
               <div className="mt-1 font-mono text-[10px] uppercase tracking-widest text-zinc-500">
                 {stat.label}
               </div>
-            </div>
+            </SpotlightCard>
           ))}
         </div>
 
-        {/* Contribution Heatmap + Language Bar */}
+        {/* Heatmap + Recent Pushes */}
         <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className="rounded-3xl border border-white/10 bg-[#0A0D0F]/90 p-6 lg:col-span-8">
+          <SpotlightCard className="p-6 lg:col-span-8">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-xs uppercase tracking-widest text-zinc-400">
                 26-Week Contribution Pulse
               </span>
-              <span className="font-mono text-xs text-[#CCFF00]">
+              <span className="font-mono text-xs text-[#38BDF8]">
                 {hoveredCell
                   ? `${hoveredCell.count} commits on ${hoveredCell.date}`
-                  : "Hover cells to inspect daily velocity"}
+                  : "Hover cells to inspect"}
               </span>
             </div>
 
@@ -171,9 +171,8 @@ export function GitHubActivity() {
               </div>
             </div>
 
-            {/* Language Distribution */}
-            <div className="mt-6 border-t border-white/10 pt-5">
-              <div className="mb-2 flex h-2 w-full overflow-hidden rounded-full bg-white/5">
+            <div className="mt-6 border-t border-white/[0.07] pt-5">
+              <div className="mb-2 flex h-1.5 w-full overflow-hidden rounded-full bg-white/5">
                 {(data?.languages || []).map((lang) => (
                   <div
                     key={lang.name}
@@ -197,33 +196,32 @@ export function GitHubActivity() {
                 ))}
               </div>
             </div>
-          </div>
+          </SpotlightCard>
 
-          {/* Recent Commits Stream */}
-          <div className="rounded-3xl border border-white/10 bg-[#0A0D0F]/90 p-6 lg:col-span-4">
-            <h3 className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#00E5FF]">
+          <SpotlightCard className="p-6 lg:col-span-4">
+            <h3 className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#38BDF8]">
               <GitCommitHorizontal className="h-4 w-4" />
               Recent Push Activity
             </h3>
-            <div className="mt-4 space-y-3.5">
+            <div className="mt-4 space-y-3">
               {(data?.recentEvents || []).map((ev) => (
                 <div
                   key={ev.id}
-                  className="rounded-xl border border-white/5 bg-white/[0.02] p-3"
+                  className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3.5"
                 >
-                  <p className="truncate font-mono text-[11px] text-[#CCFF00]">
+                  <p className="truncate font-mono text-[11px] text-white">
                     {ev.repo}
                   </p>
-                  <p className="mt-1 line-clamp-2 text-xs text-zinc-300">
+                  <p className="mt-1 line-clamp-2 text-xs text-zinc-400">
                     {ev.message}
                   </p>
                 </div>
               ))}
             </div>
-          </div>
+          </SpotlightCard>
         </div>
 
-        {/* Top Repositories */}
+        {/* Clean Top Repositories */}
         <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
           {(data?.repos || []).map((repo) => (
             <a
@@ -231,31 +229,33 @@ export function GitHubActivity() {
               href={repo.url}
               target="_blank"
               rel="noreferrer"
-              className="group flex flex-col justify-between rounded-2xl border border-white/10 bg-[#0A0D0F]/90 p-5 transition-all hover:border-[#CCFF00]/45"
+              className="group block"
             >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <h4 className="font-mono text-sm font-bold text-white group-hover:text-[#CCFF00]">
-                    {repo.name}
-                  </h4>
-                  <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-zinc-300">
-                    {repo.language}
+              <SpotlightCard className="flex h-full flex-col justify-between p-5">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="font-mono text-sm font-semibold text-white group-hover:text-[#38BDF8]">
+                      {repo.name}
+                    </h4>
+                    <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] text-zinc-300">
+                      {repo.language}
+                    </span>
+                  </div>
+                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-zinc-400">
+                    {repo.description}
+                  </p>
+                </div>
+                <div className="mt-4 flex items-center gap-4 font-mono text-xs text-zinc-400">
+                  <span className="flex items-center gap-1">
+                    <Star className="h-3.5 w-3.5 text-zinc-300" />
+                    {repo.stars}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <GitFork className="h-3.5 w-3.5 text-zinc-400" />
+                    {repo.forks}
                   </span>
                 </div>
-                <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-zinc-400">
-                  {repo.description}
-                </p>
-              </div>
-              <div className="mt-4 flex items-center gap-4 font-mono text-xs text-zinc-400">
-                <span className="flex items-center gap-1">
-                  <Star className="h-3.5 w-3.5 text-[#CCFF00]" />
-                  {repo.stars}
-                </span>
-                <span className="flex items-center gap-1">
-                  <GitFork className="h-3.5 w-3.5 text-[#00E5FF]" />
-                  {repo.forks}
-                </span>
-              </div>
+              </SpotlightCard>
             </a>
           ))}
         </div>
