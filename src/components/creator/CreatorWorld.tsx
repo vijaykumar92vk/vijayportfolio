@@ -2,29 +2,35 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { ShowreelPlayer } from "@/components/creator/ShowreelPlayer";
+import { CreateHeroSection } from "@/components/creator/CreateHeroSection";
+import { CreateAboutSection } from "@/components/creator/CreateAboutSection";
+import { CreateSkillsDeck } from "@/components/creator/CreateSkillsDeck";
 import { YouTubeShowcase } from "@/components/creator/YouTubeShowcase";
-import { ThumbnailSlider } from "@/components/creator/ThumbnailSlider";
 import { ReelsCarousel } from "@/components/creator/ReelsCarousel";
+import { CreatorPhotoGallery } from "@/components/creator/CreatorPhotoGallery";
 import { SocialMetrics } from "@/components/creator/SocialMetrics";
+import { ThumbnailSlider } from "@/components/creator/ThumbnailSlider";
 import { LeadershipAndAwards } from "@/components/creator/LeadershipAndAwards";
 
 export function CreatorWorld() {
   return (
     <motion.div
       key="creator-world"
-      initial={{ opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -14 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       data-cursor-zone="content"
-      className="relative bg-creator-mesh"
+      className="relative bg-[#060608]"
     >
-      <ShowreelPlayer />
+      <CreateHeroSection />
+      <CreateAboutSection />
+      <CreateSkillsDeck />
       <YouTubeShowcase />
-      <ThumbnailSlider />
       <ReelsCarousel />
+      <CreatorPhotoGallery />
       <SocialMetrics />
+      <ThumbnailSlider />
       <LeadershipAndAwards />
     </motion.div>
   );

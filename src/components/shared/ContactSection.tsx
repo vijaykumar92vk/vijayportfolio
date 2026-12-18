@@ -84,11 +84,11 @@ export function ContactSection() {
     });
   };
 
-  const accentText = mode === "dev" ? "text-[#CCFF00]" : "text-[#FF2E88]";
+  const accentText = mode === "dev" ? "text-[#CCFF00]" : "text-[#38BDF8]";
   const accentBtn =
     mode === "dev"
       ? "bg-[#CCFF00] text-black hover:shadow-dev-glow"
-      : "bg-gradient-to-r from-[#FF2E88] to-[#FF6B35] text-white hover:shadow-creator-glow";
+      : "bg-white text-black hover:bg-[#38BDF8] hover:text-black";
 
   return (
     <section
@@ -99,14 +99,14 @@ export function ContactSection() {
       <div
         className={cn(
           "pointer-events-none absolute left-1/2 top-0 h-72 w-[36rem] -translate-x-1/2 rounded-full blur-[150px]",
-          mode === "dev" ? "bg-[#CCFF00]/12" : "bg-[#FF2E88]/16"
+          mode === "dev" ? "bg-[#CCFF00]/12" : "bg-[#38BDF8]/12"
         )}
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Left Column: CTA, Copy Email, Live Clock */}
-          <div className="flex flex-col justify-between lg:col-span-5">
+          <div className="flex min-w-0 flex-col justify-between lg:col-span-5">
             <div>
               <span
                 className={cn(
@@ -200,7 +200,7 @@ export function ContactSection() {
           </div>
 
           {/* Right Column: Interactive Multi-Step Contact Form */}
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             <div className="rounded-3xl border border-white/10 bg-[#0B0C10]/95 p-6 shadow-2xl sm:p-8">
               {/* Step progress header */}
               <div className="mb-6 flex items-center justify-between border-b border-white/10 pb-4">
@@ -213,7 +213,7 @@ export function ContactSection() {
                         step >= n
                           ? mode === "dev"
                             ? "bg-[#CCFF00] text-black"
-                            : "bg-[#FF2E88] text-white"
+                            : "bg-[#38BDF8] text-black"
                           : "border border-white/15 text-zinc-500"
                       )}
                     >
@@ -243,7 +243,7 @@ export function ContactSection() {
                       "mx-auto flex h-16 w-16 items-center justify-center rounded-2xl",
                       mode === "dev"
                         ? "bg-[#CCFF00]/15 text-[#CCFF00]"
-                        : "bg-[#FF2E88]/15 text-[#FF2E88]"
+                        : "bg-[#38BDF8]/15 text-[#38BDF8]"
                     )}
                   >
                     <Check className="h-8 w-8" />
@@ -318,7 +318,7 @@ export function ContactSection() {
                                   active
                                     ? mode === "dev"
                                       ? "border-[#CCFF00] bg-[#CCFF00]/10"
-                                      : "border-[#FF2E88] bg-[#FF2E88]/12"
+                                      : "border-[#38BDF8] bg-[#38BDF8]/12"
                                     : "border-white/10 bg-white/[0.02] hover:border-white/25"
                                 )}
                               >
@@ -384,7 +384,7 @@ export function ContactSection() {
                                   engagement === opt
                                     ? mode === "dev"
                                       ? "border-[#CCFF00] bg-[#CCFF00] font-bold text-black"
-                                      : "border-[#FF2E88] bg-[#FF2E88] font-bold text-white"
+                                      : "border-[#38BDF8] bg-[#38BDF8] font-bold text-black"
                                     : "border-white/10 bg-white/[0.03] text-zinc-300 hover:border-white/25"
                                 )}
                               >

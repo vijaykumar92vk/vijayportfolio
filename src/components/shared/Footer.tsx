@@ -30,7 +30,7 @@ export function Footer() {
             /dev
           </Link>
           <span>·</span>
-          <Link href="/create" className="hover:text-[#FF2E88]">
+          <Link href="/create" className="hover:text-[#38BDF8]">
             /create
           </Link>
           <span>·</span>
@@ -55,7 +55,7 @@ export function Footer() {
           >
             <ArrowUp
               className={
-                mode === "dev" ? "h-4 w-4 text-[#CCFF00]" : "h-4 w-4 text-[#FF2E88]"
+                mode === "dev" ? "h-4 w-4 text-[#CCFF00]" : "h-4 w-4 text-[#38BDF8]"
               }
             />
           </button>

@@ -17,21 +17,22 @@
 }
 
 :root[data-world="creator"] {
-  --bg-base: #0a0a0a;
-  --bg-elevated: #140c11;
-  --bg-card: rgba(20, 12, 17, 0.8);
-  --accent-primary: #ff2e88;
-  --accent-secondary: #ff6b35;
-  --accent-rgb: 255, 46, 136;
-  --accent-secondary-rgb: 255, 107, 53;
-  --border-subtle: rgba(255, 255, 255, 0.09);
-  --border-accent: rgba(255, 46, 136, 0.4);
-  --grain-opacity: 0.075;
+  --bg-base: #060608;
+  --bg-elevated: #0b0d0e;
+  --bg-card: rgba(13, 16, 18, 0.78);
+  --accent-primary: #38bdf8;
+  --accent-secondary: #a78bfa;
+  --accent-rgb: 56, 189, 248;
+  --accent-secondary-rgb: 167, 139, 250;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-accent: rgba(56, 189, 248, 0.35);
+  --grain-opacity: 0.04;
 }
 
 html {
   background-color: var(--bg-base);
   color: #f4f4f5;
+  overflow-x: clip;
   scroll-behavior: auto;
   transition: background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -39,7 +40,7 @@ html {
 body {
   background-color: var(--bg-base);
   color: #f4f4f5;
-  overflow-x: hidden;
+  overflow-x: clip;
   transition: background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -47,6 +48,7 @@ body {
 
 /* Custom cursor enabled only on fine-pointer non-reduced-motion devices */
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+
   body.has-custom-cursor,
   body.has-custom-cursor * {
     cursor: none !important;
@@ -86,27 +88,16 @@ body {
 
 /* Subtle architectural grid for Dev mode */
 .bg-dev-grid {
-  background-image: linear-gradient(
-      to right,
+  background-image: linear-gradient(to right,
       rgba(204, 255, 0, 0.045) 1px,
-      transparent 1px
-    ),
+      transparent 1px),
     linear-gradient(to bottom, rgba(0, 229, 255, 0.035) 1px, transparent 1px);
   background-size: 44px 44px;
 }
 
-/* Cinematic scanlines & warmth for Creator mode */
+/* Studio depth mesh matching Build mode */
 .bg-creator-mesh {
-  background-image: radial-gradient(
-      ellipse 70% 50% at 15% 15%,
-      rgba(255, 46, 136, 0.14),
-      transparent 65%
-    ),
-    radial-gradient(
-      ellipse 60% 45% at 85% 25%,
-      rgba(255, 107, 53, 0.12),
-      transparent 65%
-    );
+  background-color: #060608;
 }
 
 /* Glass surface helper */
@@ -119,16 +110,20 @@ body {
 
 /* Konami retro glitch mode */
 @keyframes konami-rgb {
+
   0%,
   100% {
     text-shadow: -2px 0 #00e5ff, 2px 0 #ff2e88;
   }
+
   25% {
     text-shadow: 2px -1px #ccff00, -2px 1px #ff2e88;
   }
+
   50% {
     text-shadow: -2px 1px #ff6b35, 2px -1px #00e5ff;
   }
+
   75% {
     text-shadow: 1px 2px #ff2e88, -1px -2px #ccff00;
   }
@@ -145,6 +140,7 @@ body {
 
 /* Accessibility: respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

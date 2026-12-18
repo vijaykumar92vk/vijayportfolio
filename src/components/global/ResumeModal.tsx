@@ -34,7 +34,7 @@ export function ResumeModal() {
                   className={
                     mode === "dev"
                       ? "font-mono text-[11px] uppercase tracking-[0.22em] text-[#CCFF00]"
-                      : "font-mono text-[11px] uppercase tracking-[0.22em] text-[#FF2E88]"
+                      : "font-mono text-[11px] uppercase tracking-[0.22em] text-[#38BDF8]"
                   }
                 >
                   CURRICULUM VITAE // 2026

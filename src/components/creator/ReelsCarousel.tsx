@@ -1,246 +1,108 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Smartphone,
-  Play,
-  Pause,
-} from "lucide-react";
+import React from "react";
+import { ArrowUpRight, Instagram, Play, Smartphone } from "lucide-react";
 import { SITE_CONFIG, VERTICAL_REELS } from "@/data/portfolio";
 import { useWorld } from "@/context/WorldContext";
-import { cn } from "@/lib/utils";
+import { MovingBorderButton, SpotlightCard } from "@/components/ui/aceternity";
 
+/**
+ * Clean Build-matched Instagram Reels deck with direct Watch Reel buttons
+ * (no Instagram photo/embed thumbnails).
+ */
 export function ReelsCarousel() {
   const { playSfx } = useWorld();
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    setProgress(0);
-  }, [activeIndex]);
-
-  useEffect(() => {
-    if (!playing) return;
-    const id = window.setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          setActiveIndex((idx) => (idx + 1) % VERTICAL_REELS.length);
-          return 0;
-        }
-        return prev + 1.4;
-      });
-    }, 100);
-    return () => window.clearInterval(id);
-  }, [playing]);
-
-  const goPrev = () => {
-    playSfx("click");
-    setActiveIndex(
-      (i) => (i - 1 + VERTICAL_REELS.length) % VERTICAL_REELS.length
-    );
-  };
-
-  const goNext = () => {
-    playSfx("click");
-    setActiveIndex((i) => (i + 1) % VERTICAL_REELS.length);
-  };
-
-  const activeBeat = Math.min(3, Math.floor((progress / 100) * 4));
 
   return (
-    <section id="creator-reels" className="relative py-20 sm:py-24">
+    <section
+      id="creator-reels"
+      className="relative border-b border-white/[0.07] bg-[#060608] py-24 sm:py-32"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-[#FF6B35]">
-              <Smartphone className="h-4 w-4" />
-              04 // VERTICAL REELS &amp; SHORTS ({SITE_CONFIG.instagramHandle})
+            <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.24em] text-zinc-500">
+              <Smartphone className="h-3.5 w-3.5 text-[#38BDF8]" />
+              04 {"//"} INSTAGRAM REELS ({SITE_CONFIG.instagramHandle})
             </span>
-            <h2 className="mt-2 font-display text-5xl tracking-wider text-white sm:text-6xl">
-              9:16 STORIES &amp;{" "}
-              <span className="text-[#FF2E88]">REELS DECK.</span>
+            <h2 className="mt-3 text-4xl font-bold tracking-[-0.03em] text-white sm:text-5xl">
+              Featured{" "}
+              <span className="text-[#38BDF8]">Instagram Reels.</span>
             </h2>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={goPrev}
-              aria-label="Previous reel"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-colors hover:border-[#FF2E88] hover:bg-[#FF2E88]"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              onClick={goNext}
-              aria-label="Next reel"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-colors hover:border-[#FF2E88] hover:bg-[#FF2E88]"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </div>
+          <a
+            href={SITE_CONFIG.socials.instagram}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 self-start rounded-full border border-white/15 bg-white/[0.03] px-4 py-2 font-mono text-xs text-zinc-200 transition-colors hover:border-white hover:bg-white hover:text-black"
+          >
+            <Instagram className="h-3.5 w-3.5 text-[#38BDF8]" />
+            <span>{SITE_CONFIG.instagramHandle}</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
         </div>
 
-        <motion.div
-          drag="x"
-          dragConstraints={{ left: 0, right: 0 }}
-          dragElastic={0.18}
-          onDragEnd={(_, info) => {
-            if (info.offset.x < -55) goNext();
-            else if (info.offset.x > 55) goPrev();
-          }}
-          className="grid grid-cols-1 items-center gap-5 md:grid-cols-3"
-        >
-          {[-1, 0, 1].map((offset) => {
-            const idx =
-              (activeIndex + offset + VERTICAL_REELS.length) %
-              VERTICAL_REELS.length;
-            const reel = VERTICAL_REELS[idx];
-            const isCenter = offset === 0;
-
-            return (
-              <motion.div
-                key={`${reel.id}-${offset}`}
-                layout
-                animate={{
-                  scale: isCenter ? 1 : 0.9,
-                  opacity: isCenter ? 1 : 0.52,
-                }}
-                transition={{ type: "spring", stiffness: 260, damping: 26 }}
-                onClick={() => {
-                  if (!isCenter) {
-                    playSfx("click");
-                    setActiveIndex(idx);
-                  } else {
-                    playSfx("click");
-                    setPlaying((p) => !p);
-                  }
-                }}
-                className={cn(
-                  "relative mx-auto aspect-[9/16] w-full max-w-[320px] cursor-pointer overflow-hidden rounded-[2rem] border bg-black shadow-2xl",
-                  isCenter
-                    ? "border-[#FF2E88]/70 shadow-[0_25px_80px_rgba(255,46,136,0.28)]"
-                    : "hidden border-white/10 md:block"
-                )}
-              >
-                <motion.img
-                  src={reel.thumbnail}
-                  alt={reel.title}
-                  animate={{
-                    scale: isCenter && playing ? [1.02, 1.12, 1.02] : 1.02,
-                  }}
-                  transition={{
-                    duration: 9,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                  className="h-full w-full object-cover"
-                />
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    background: `linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.18) 40%, ${reel.accent}44 76%, rgba(0,0,0,0.94) 100%)`,
-                  }}
-                />
-
-                {/* Top Story Progress Bars */}
-                <div className="absolute inset-x-4 top-4 z-20 flex gap-1.5">
-                  {reel.beats.map((_, bIdx) => {
-                    const segWidth = !isCenter
-                      ? 0
-                      : bIdx < activeBeat
-                      ? 100
-                      : bIdx === activeBeat
-                      ? ((progress % 25) / 25) * 100
-                      : 0;
-                    return (
-                      <div
-                        key={bIdx}
-                        className="h-1 flex-1 overflow-hidden rounded-full bg-white/25"
-                      >
-                        <div
-                          style={{ width: `${segWidth}%` }}
-                          className="h-full rounded-full bg-white"
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Top Platform & Status Badge */}
-                <div className="absolute inset-x-4 top-8 z-20 flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-black/65 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-white backdrop-blur-md">
-                    {reel.platform} · {reel.duration}
+        {/* 3-Column Button-Only Reel Watch Cards */}
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {VERTICAL_REELS.map((reel, idx) => (
+            <SpotlightCard
+              key={reel.id}
+              spotlightColor="rgba(56, 189, 248, 0.14)"
+              className="flex flex-col justify-between bg-[#090A0D] p-6 sm:p-7"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-full border border-[#38BDF8]/35 bg-[#38BDF8]/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#38BDF8]">
+                    0{idx + 1} {"//"} {reel.platform}
                   </span>
-                  <div className="flex items-center gap-1.5">
-                    <span className="rounded-full border border-white/20 bg-black/60 px-2 py-0.5 font-mono text-[9px] uppercase text-zinc-200">
-                      {reel.status}
-                    </span>
-                    {isCenter && (
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-md">
-                        {playing ? (
-                          <Pause className="h-3.5 w-3.5" />
-                        ) : (
-                          <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
-                        )}
-                      </span>
-                    )}
-                  </div>
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                    {SITE_CONFIG.instagramHandle}
+                  </span>
                 </div>
 
-                {/* Center Active Beat Pill */}
-                {isCenter && (
-                  <div className="absolute inset-x-5 top-1/2 z-20 -translate-y-1/2 text-center">
-                    <span className="inline-block rounded-full border border-white/25 bg-black/70 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-[#FF6B35] backdrop-blur-md">
-                      BEAT 0{activeBeat + 1} · {reel.beats[activeBeat]}
-                    </span>
-                    <p className="mt-3 font-display text-3xl leading-none tracking-wide text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]">
-                      {reel.title}
-                    </p>
-                  </div>
-                )}
+                <h3 className="mt-5 text-2xl font-bold tracking-tight text-white">
+                  {reel.title}
+                </h3>
 
-                {/* Bottom Caption */}
-                <div className="absolute inset-x-4 bottom-5 z-20">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF2E88]">
-                      {SITE_CONFIG.instagramHandle}
-                    </p>
-                    <span className="font-mono text-[10px] text-zinc-300">
-                      {reel.categoryTag}
+                <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+                  {reel.hook}
+                </p>
+
+                <div className="mt-5 flex flex-wrap gap-1.5">
+                  {reel.beats.map((beat) => (
+                    <span
+                      key={beat}
+                      className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 font-mono text-[10px] text-zinc-300"
+                    >
+                      {beat}
                     </span>
-                  </div>
-                  <p className="mt-1 line-clamp-2 text-xs leading-snug text-zinc-200">
-                    {reel.hook}
-                  </p>
+                  ))}
                 </div>
-              </motion.div>
-            );
-          })}
-        </motion.div>
+              </div>
 
-        <div className="mt-8 flex items-center justify-center gap-2">
-          {VERTICAL_REELS.map((r, i) => (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => {
-                playSfx("click");
-                setActiveIndex(i);
-              }}
-              aria-label={`Select reel ${i + 1}`}
-              className={cn(
-                "h-2 rounded-full transition-all",
-                i === activeIndex
-                  ? "w-8 bg-gradient-to-r from-[#FF2E88] to-[#FF6B35]"
-                  : "w-2 bg-white/20 hover:bg-white/40"
-              )}
-            />
+              <div className="mt-8 border-t border-white/[0.07] pt-5">
+                <a
+                  href={reel.reelUrl || SITE_CONFIG.socials.instagram}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => playSfx("click")}
+                  className="block w-full"
+                >
+                  <MovingBorderButton
+                    beamColor="#38BDF8"
+                    className="w-full"
+                    innerClassName="w-full justify-between px-5 py-3 text-xs"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Play className="h-3.5 w-3.5 fill-current text-[#38BDF8]" />
+                      <span>Watch Reel on Instagram</span>
+                    </span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[#38BDF8]" />
+                  </MovingBorderButton>
+                </a>
+              </div>
+            </SpotlightCard>
           ))}
         </div>
       </div>

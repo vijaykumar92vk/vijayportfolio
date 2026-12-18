@@ -18,10 +18,10 @@ export function TestimonialsMarquee() {
     >
       <div className="mx-auto mb-12 max-w-7xl px-4 sm:px-6 lg:px-8">
         <span
-          className={cn(
-            "inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em]",
-            mode === "dev" ? "text-[#00E5FF]" : "text-[#FF6B35]"
-          )}
+            className={cn(
+              "inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em]",
+              mode === "dev" ? "text-[#00E5FF]" : "text-[#38BDF8]"
+            )}
         >
           <Award className="h-4 w-4" />
           RECOGNITION &amp; CORE STRENGTHS
@@ -29,7 +29,7 @@ export function TestimonialsMarquee() {
         <h2 className="mt-2 text-4xl font-bold tracking-tight text-white sm:text-5xl">
           Awards, milestones &amp;{" "}
           <span
-            className={mode === "dev" ? "text-[#CCFF00]" : "text-[#FF2E88]"}
+            className={mode === "dev" ? "text-[#CCFF00]" : "text-[#38BDF8]"}
           >
             soft skills.
           </span>
@@ -54,7 +54,7 @@ export function TestimonialsMarquee() {
                     <span
                       className={cn(
                         item.world === "creator"
-                          ? "text-[#FF2E88]"
+                          ? "text-[#38BDF8]"
                           : "text-[#00E5FF]"
                       )}
                     >
@@ -87,7 +87,7 @@ export function TestimonialsMarquee() {
                 <span
                   className={cn(
                     "h-1.5 w-1.5 rounded-full",
-                    mode === "dev" ? "bg-[#CCFF00]" : "bg-[#FF2E88]"
+                    mode === "dev" ? "bg-[#CCFF00]" : "bg-[#38BDF8]"
                   )}
                 />
                 <span>{skill}</span>

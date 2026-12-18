@@ -54,9 +54,9 @@ export function Navbar() {
         { label: "GitHub", href: "#dev-github" },
       ]
     : [
-        { label: "Showreel", href: "#creator-showreel" },
-        { label: "Projects", href: "#creator-videos" },
-        { label: "Thumbnails", href: "#creator-thumbnails" },
+        { label: "About", href: "#creator-about" },
+        { label: "Craft", href: "#creator-skills" },
+        { label: "YouTube", href: "#creator-videos" },
         { label: "Reels", href: "#creator-reels" },
         { label: "Awards", href: "#creator-leadership" },
       ];
@@ -223,7 +223,7 @@ export function Navbar() {
                   }}
                   onClick={() => scrollToSection(item.href)}
                   className={cn(
-                    "relative rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200",
+                    "relative rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors duration-200 lg:px-3.5",
                     isActive || isHovered
                       ? "text-white"
                       : "text-zinc-400 hover:text-white"
@@ -295,7 +295,7 @@ export function Navbar() {
 
             <MovingBorderButton
               onClick={() => scrollToSection("#contact")}
-              beamColor={isDevRoute ? "#38BDF8" : "#FF2E88"}
+              beamColor="#38BDF8"
               innerClassName="px-4 py-1.5 text-[11px]"
             >
               <span>Contact</span>

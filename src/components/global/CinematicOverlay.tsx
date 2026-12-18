@@ -9,11 +9,12 @@ export function CinematicOverlay() {
   const { mode } = useWorld();
   const spotlightRef = useRef<HTMLDivElement>(null);
   const grainCanvasRef = useRef<HTMLCanvasElement>(null);
-  const isGatewayOrDev = pathname === "/" || pathname === "/dev";
+  const isDisabledRoute =
+    pathname === "/" || pathname === "/dev" || pathname === "/create";
 
-  // Follow-mouse spotlight radial gradient (enabled on Creator world only)
+  // Follow-mouse spotlight radial gradient
   useEffect(() => {
-    if (isGatewayOrDev) return;
+    if (isDisabledRoute) return;
     const el = spotlightRef.current;
     if (!el) return;
 
@@ -24,11 +25,11 @@ export function CinematicOverlay() {
 
     window.addEventListener("pointermove", handleMove, { passive: true });
     return () => window.removeEventListener("pointermove", handleMove);
-  }, [isGatewayOrDev]);
+  }, [isDisabledRoute]);
 
-  // Procedural subtle film grain tile (Creator world cinema texture only)
+  // Procedural subtle film grain tile
   useEffect(() => {
-    if (isGatewayOrDev) return;
+    if (isDisabledRoute) return;
     const canvas = grainCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -48,9 +49,9 @@ export function CinematicOverlay() {
       data[i + 3] = 36;
     }
     ctx.putImageData(imgData, 0, 0);
-  }, [isGatewayOrDev]);
+  }, [isDisabledRoute]);
 
-  if (isGatewayOrDev) return null;
+  if (isDisabledRoute) return null;
 
   return (
     <div

@@ -19,9 +19,10 @@ import {
 } from "lucide-react";
 import { useWorld } from "@/context/WorldContext";
 import {
-  CREATOR_PROJECTS,
   DEV_PROJECTS,
   SITE_CONFIG,
+  VERTICAL_REELS,
+  YOUTUBE_VIDEOS,
 } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
 
@@ -101,7 +102,7 @@ export function CommandPalette() {
         group: "Switch Worlds",
         label: "Enter CREATE World (Content & Motion Portfolio)",
         hint: "/create",
-        icon: <Clapperboard className="h-4 w-4 text-[#FF2E88]" />,
+        icon: <Clapperboard className="h-4 w-4 text-[#38BDF8]" />,
         action: () => {
           setCommandOpen(false);
           setMode("creator");
@@ -146,26 +147,58 @@ export function CommandPalette() {
       {
         id: "nav-creator-showreel",
         group: "Jump To Section",
-        label: "2026 Motion Showreel Player",
+        label: "Create About & Social Media Strategy",
         hint: "CREATE",
-        icon: <Film className="h-4 w-4 text-[#FF2E88]" />,
-        action: () => jumpTo("creator-showreel", "creator"),
+        icon: <Film className="h-4 w-4 text-[#38BDF8]" />,
+        action: () => jumpTo("creator-about", "creator"),
+      },
+      {
+        id: "nav-creator-videos",
+        group: "Jump To Section",
+        label: "Featured YouTube Videos",
+        hint: "CREATE",
+        icon: <Film className="h-4 w-4 text-[#38BDF8]" />,
+        action: () => jumpTo("creator-videos", "creator"),
       },
       {
         id: "nav-creator-thumbs",
         group: "Jump To Section",
         label: "Before / After Thumbnail Slider",
         hint: "CREATE",
-        icon: <Film className="h-4 w-4 text-[#FF6B35]" />,
+        icon: <Film className="h-4 w-4 text-[#38BDF8]" />,
         action: () => jumpTo("creator-thumbnails", "creator"),
       },
       {
         id: "nav-creator-reels",
         group: "Jump To Section",
-        label: "Vertical Reels Carousel & Metrics",
+        label: "Instagram Reels & Watch Links",
         hint: "CREATE",
-        icon: <Film className="h-4 w-4 text-[#FF2E88]" />,
+        icon: <Film className="h-4 w-4 text-[#38BDF8]" />,
         action: () => jumpTo("creator-reels", "creator"),
+      },
+      {
+        id: "nav-creator-moments",
+        group: "Jump To Section",
+        label: "Creator Moments & Campus Photos (3:4)",
+        hint: "CREATE",
+        icon: <Sparkles className="h-4 w-4 text-[#38BDF8]" />,
+        action: () => jumpTo("creator-moments", "creator"),
+      },
+      {
+        id: "nav-creator-workflow",
+        group: "Jump To Section",
+        label: "AI Video Making & Editing Workflow",
+        hint: "CREATE",
+        icon: <Sparkles className="h-4 w-4 text-[#38BDF8]" />,
+        action: () => jumpTo("creator-workflow", "creator"),
+      },
+      {
+        id: "nav-creator-awards",
+        group: "Jump To Section",
+        label: "NIAT Media Club & Awards",
+        hint: "CREATE",
+        icon: <Sparkles className="h-4 w-4 text-[#38BDF8]" />,
+        action: () => jumpTo("creator-leadership", "creator"),
       },
       {
         id: "nav-timeline",
@@ -241,16 +274,25 @@ export function CommandPalette() {
       action: () => jumpTo("dev-projects", "dev"),
     }));
 
-    const videoItems: CommandItem[] = CREATOR_PROJECTS.map((v) => ({
+    const videoItems: CommandItem[] = YOUTUBE_VIDEOS.map((v) => ({
       id: `vid-${v.id}`,
-      group: "Creative Projects (CREATE)",
+      group: "YouTube Videos (CREATE)",
       label: v.title,
-      hint: v.status,
-      icon: <Film className="h-4 w-4 text-[#FF6B35]" />,
+      hint: v.category,
+      icon: <Film className="h-4 w-4 text-[#38BDF8]" />,
       action: () => jumpTo("creator-videos", "creator"),
     }));
 
-    return [...base, ...projectItems, ...videoItems];
+    const reelItems: CommandItem[] = VERTICAL_REELS.map((r) => ({
+      id: `reel-${r.id}`,
+      group: "Instagram Reels (CREATE)",
+      label: r.title,
+      hint: r.platform,
+      icon: <Film className="h-4 w-4 text-[#38BDF8]" />,
+      action: () => jumpTo("creator-reels", "creator"),
+    }));
+
+    return [...base, ...projectItems, ...videoItems, ...reelItems];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, soundEnabled, copied]);
 
@@ -372,7 +414,7 @@ export function CommandPalette() {
                               isActive
                                 ? mode === "dev"
                                   ? "bg-[#CCFF00]/15 text-white"
-                                  : "bg-[#FF2E88]/20 text-white"
+                                  : "bg-[#38BDF8]/18 text-white"
                                 : "text-zinc-300 hover:bg-white/5"
                             )}
                           >

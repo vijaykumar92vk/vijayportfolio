@@ -1,363 +1,420 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { Film, Play, Sparkles, X, CheckCircle2 } from "lucide-react";
 import {
-  CREATOR_PROJECTS,
-  CreatorProject,
+  ArrowUpRight,
+  ChevronDown,
+  ExternalLink,
+  Play,
+  X,
+  Youtube,
+} from "lucide-react";
+import {
   ProjectStatus,
+  SITE_CONFIG,
+  YOUTUBE_VIDEOS,
+  YouTubeVideoItem,
 } from "@/data/portfolio";
 import { useWorld } from "@/context/WorldContext";
+import { SpotlightCard } from "@/components/ui/aceternity";
 import { cn } from "@/lib/utils";
 
-const CATEGORIES = [
-  "All",
-  "Travel Film",
-  "Content Series",
-  "Event Media",
-  "Motion & Design",
-] as const;
-
-const STATUS_BADGE: Record<ProjectStatus, string> = {
-  Completed: "border-emerald-400/40 bg-emerald-400/15 text-emerald-300",
-  Ongoing: "border-[#FF6B35]/45 bg-[#FF6B35]/15 text-[#FF6B35]",
-  Experimental: "border-[#FF2E88]/45 bg-[#FF2E88]/15 text-[#FF2E88]",
+const STATUS_STYLE: Record<ProjectStatus, string> = {
+  Completed: "border-emerald-400/35 bg-emerald-400/10 text-emerald-300",
+  Ongoing: "border-[#38BDF8]/35 bg-[#38BDF8]/10 text-[#38BDF8]",
+  Experimental: "border-purple-400/35 bg-purple-400/10 text-purple-300",
 };
 
-function ScrubVideoCard({
-  project,
-  onSelect,
+const VIDEO_THEMES = [
+  {
+    bg: "from-[#0A1419] via-[#090B0E] to-[#08090C]",
+    spotlight: "rgba(56, 189, 248, 0.14)",
+    accent: "#38BDF8",
+  },
+  {
+    bg: "from-[#0A1815] via-[#090C0C] to-[#08090C]",
+    spotlight: "rgba(52, 211, 153, 0.13)",
+    accent: "#34D399",
+  },
+  {
+    bg: "from-[#120D1F] via-[#0A0B0F] to-[#08090C]",
+    spotlight: "rgba(167, 139, 250, 0.14)",
+    accent: "#A78BFA",
+  },
+];
+
+function VideoPreviewWindow({
+  video,
+  resolvedTitle,
+  accent,
 }: {
-  project: CreatorProject;
-  onSelect: (p: CreatorProject) => void;
+  video: YouTubeVideoItem;
+  resolvedTitle: string;
+  accent: string;
 }) {
-  const { playSfx } = useWorld();
-  const [scrubProgress, setScrubProgress] = useState(0);
-  const [hovering, setHovering] = useState(false);
-
-  const sceneIdx = Math.min(
-    project.scenes.length - 1,
-    Math.floor(scrubProgress * project.scenes.length)
-  );
-  const activeScene = project.scenes[sceneIdx];
-
   return (
-    <motion.article
-      layout
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      onClick={() => {
-        playSfx("click");
-        onSelect(project);
-      }}
-      onMouseEnter={() => {
-        setHovering(true);
-        playSfx("hover");
-      }}
-      onMouseLeave={() => {
-        setHovering(false);
-        setScrubProgress(0);
-      }}
-      onMouseMove={(e) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        const ratio = Math.max(
-          0,
-          Math.min(0.99, (e.clientX - rect.left) / rect.width)
-        );
-        setScrubProgress(ratio);
-      }}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onSelect(project);
-        }
-      }}
-      className="group cursor-pointer overflow-hidden rounded-3xl border border-white/10 bg-[#120D10]/90 transition-all duration-300 hover:border-[#FF2E88]/45"
-    >
-      {/* Interactive Hover-Scrubbing Preview */}
-      <div className="relative aspect-video w-full overflow-hidden bg-black">
-        <Image
-          src={project.thumbnail}
-          alt={project.title}
-          fill
-          sizes="(max-width: 768px) 100vw, 50vw"
-          style={{
-            transform: hovering
-              ? `scale(1.08) translateX(${(scrubProgress - 0.5) * -14}px)`
-              : "scale(1)",
-          }}
-          className="object-cover transition-transform duration-200 ease-out"
-        />
-
-        <div
-          className={cn(
-            "absolute inset-0 bg-gradient-to-t transition-opacity duration-200",
-            activeScene.hue,
-            hovering ? "opacity-75" : "opacity-35"
-          )}
-        />
-
-        {/* Top badges */}
-        <div className="absolute left-3 right-3 top-3 flex items-center justify-between gap-2">
-          <span className="rounded-full border border-white/15 bg-black/70 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-white backdrop-blur-md">
-            {project.category}
-          </span>
+    <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#06070A]/90 p-5 shadow-2xl transition-transform duration-500 group-hover:-translate-y-1.5">
+      {/* Studio window header matching BentoProjects */}
+      <div className="mb-4 flex items-center justify-between border-b border-white/[0.06] pb-3">
+        <div className="flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-white/15" />
+          <span className="h-2 w-2 rounded-full bg-white/15" />
           <span
-            className={cn(
-              "rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider backdrop-blur-md",
-              STATUS_BADGE[project.status]
-            )}
-          >
-            {project.status}
-          </span>
-        </div>
-
-        {/* Live Scrub Scene Readout */}
-        {hovering && (
-          <div className="absolute bottom-4 left-3 right-3 z-10 rounded-xl border border-white/15 bg-black/75 p-2.5 backdrop-blur-md">
-            <div className="flex items-center justify-between font-mono text-[10px] text-[#FF6B35]">
-              <span>SCENE 0{sceneIdx + 1}/04</span>
-              <span>{activeScene.label}</span>
-            </div>
-            <p className="mt-0.5 truncate text-xs text-zinc-200">
-              {activeScene.caption}
-            </p>
-          </div>
-        )}
-
-        <div className="absolute inset-x-0 bottom-0 h-1 bg-white/15">
-          <div
-            style={{ width: `${hovering ? scrubProgress * 100 : 0}%` }}
-            className="h-full bg-gradient-to-r from-[#FF2E88] to-[#FF6B35]"
+            className="h-2 w-2 rounded-full"
+            style={{ backgroundColor: accent }}
           />
         </div>
+        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
+          {video.category}
+        </span>
       </div>
 
-      {/* Card Body */}
-      <div className="p-5">
-        <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-zinc-400">
-          <span className="flex items-center gap-1 text-white">
-            <Film className="h-3.5 w-3.5 text-[#FF2E88]" />
-            {project.format}
+      {/* 16:9 Real YouTube Thumbnail Preview */}
+      <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-white/[0.07] bg-black">
+        <Image
+          src={video.thumbnail}
+          alt={resolvedTitle}
+          fill
+          sizes="(max-width: 1024px) 100vw, 45vw"
+          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-black/75 text-white backdrop-blur-md transition-transform duration-300 group-hover:scale-110">
+            <Play className="ml-0.5 h-5 w-5 fill-current" />
           </span>
-          <span className="text-[#FF6B35]">{project.highlightTag}</span>
-          <span>{project.year}</span>
         </div>
-
-        <h3 className="mt-2.5 text-lg font-bold leading-snug text-white transition-colors group-hover:text-[#FF2E88]">
-          {project.title}
-        </h3>
-        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-400">
-          {project.summary}
-        </p>
-
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {project.tools.map((tool) => (
-            <span
-              key={tool}
-              className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-0.5 font-mono text-[10px] text-zinc-300"
-            >
-              {tool}
-            </span>
-          ))}
+        <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 font-mono text-[10px] text-zinc-300">
+          <span className="rounded-md border border-white/15 bg-black/75 px-2 py-0.5 backdrop-blur-md">
+            Click to Play Video
+          </span>
+          <span style={{ color: accent }}>YOUTUBE</span>
         </div>
       </div>
-    </motion.article>
+
+      {/* Bottom highlight strip */}
+      <div className="mt-5 grid grid-cols-3 gap-2 border-t border-white/[0.06] pt-4">
+        {video.highlights.map((h) => (
+          <div key={h.label}>
+            <p className="truncate font-mono text-xs font-semibold text-white">
+              {h.value}
+            </p>
+            <p className="font-mono text-[9px] uppercase tracking-wider text-zinc-500">
+              {h.label}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
+/**
+ * Full-Width Editorial YouTube Showcase + Live Embedded Player Modal
+ * matching Build's BentoProjects aesthetic.
+ */
 export function YouTubeShowcase() {
   const { playSfx } = useWorld();
-  const [filter, setFilter] = useState<(typeof CATEGORIES)[number]>("All");
-  const [activeProject, setActiveProject] = useState<CreatorProject | null>(
-    null
-  );
-  const [modalScene, setModalScene] = useState(0);
+  const [selected, setSelected] = useState<{
+    video: YouTubeVideoItem;
+    index: number;
+  } | null>(null);
+  const [openAccordion, setOpenAccordion] = useState<number>(0);
+  const [titles, setTitles] = useState<Record<string, string>>({});
 
-  const visible =
-    filter === "All"
-      ? CREATOR_PROJECTS
-      : CREATOR_PROJECTS.filter((v) => v.category === filter);
+  // Fetch exact live titles from YouTube oEmbed when running in a browser with internet access
+  useEffect(() => {
+    let active = true;
+    YOUTUBE_VIDEOS.forEach((v) => {
+      if (!v.youtubeId) return;
+      fetch(
+        `https://www.youtube.com/oembed?url=${encodeURIComponent(
+          `https://www.youtube.com/watch?v=${v.youtubeId}`
+        )}&format=json`
+      )
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json: { title?: string } | null) => {
+          if (active && json?.title) {
+            setTitles((prev) => ({ ...prev, [v.id]: json.title! }));
+          }
+        })
+        .catch(() => {});
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const getTitle = (video: YouTubeVideoItem) => titles[video.id] || video.title;
 
   return (
-    <section id="creator-videos" className="relative py-20 sm:py-24">
+    <section
+      id="creator-videos"
+      className="relative border-b border-white/[0.07] bg-[#060608] py-24 sm:py-32"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div className="mb-14 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-[#FF6B35]">
-              <Sparkles className="h-4 w-4" />
-              02 // CREATIVE PROJECTS &amp; MEDIA PRODUCTION
+            <span className="font-mono text-xs uppercase tracking-[0.24em] text-zinc-500">
+              03 // FEATURED YOUTUBE VIDEOS
             </span>
-            <h2 className="mt-2 font-display text-5xl tracking-wider text-white sm:text-6xl">
-              FILMS, SERIES &amp;{" "}
-              <span className="text-[#FF2E88]">EXPERIMENTS.</span>
+            <h2 className="mt-3 text-4xl font-bold tracking-[-0.03em] text-white sm:text-5xl">
+              Best YouTube{" "}
+              <span className="text-[#38BDF8]">films &amp; videos.</span>
             </h2>
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => {
-                  playSfx("click");
-                  setFilter(cat);
-                }}
-                className={cn(
-                  "rounded-xl border px-3 py-1.5 font-mono text-[11px] transition-all",
-                  filter === cat
-                    ? "border-[#FF2E88] bg-gradient-to-r from-[#FF2E88] to-[#FF6B35] font-bold text-white"
-                    : "border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white"
-                )}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
+          <a
+            href={SITE_CONFIG.socials.youtube}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 self-start rounded-full border border-white/15 bg-white/[0.03] px-4 py-2 font-mono text-xs text-zinc-200 transition-colors hover:border-white hover:bg-white hover:text-black"
+          >
+            <Youtube className="h-3.5 w-3.5 text-[#38BDF8]" />
+            <span>@Vijaykumar92vk</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {visible.map((project) => (
-            <ScrubVideoCard
-              key={project.id}
-              project={project}
-              onSelect={(p) => {
-                setModalScene(0);
-                setActiveProject(p);
-              }}
-            />
-          ))}
+        {/* Full-Width Atmospheric Editorial Cards matching BentoProjects */}
+        <div className="space-y-6">
+          {YOUTUBE_VIDEOS.map((video, idx) => {
+            const theme = VIDEO_THEMES[idx % VIDEO_THEMES.length];
+            const displayTitle = getTitle(video);
+
+            return (
+              <motion.div
+                key={video.id}
+                initial={{ opacity: 0, y: 26 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.18 }}
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <SpotlightCard
+                  spotlightColor={theme.spotlight}
+                  onClick={() => {
+                    playSfx("click");
+                    setOpenAccordion(0);
+                    setSelected({ video, index: idx });
+                  }}
+                  className={cn(
+                    "cursor-pointer bg-gradient-to-br p-6 sm:p-9 lg:p-11",
+                    theme.bg
+                  )}
+                >
+                  <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+                    <div className="flex min-w-0 flex-col justify-between lg:col-span-6">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <span className="font-mono text-xs tracking-[0.22em] text-zinc-500">
+                            0{idx + 1} / 0{YOUTUBE_VIDEOS.length}
+                          </span>
+                          <span className="h-1 w-1 rounded-full bg-zinc-600" />
+                          <span
+                            className={cn(
+                              "rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider",
+                              STATUS_STYLE[video.status]
+                            )}
+                          >
+                            {video.status}
+                          </span>
+                          <span className="font-mono text-xs text-zinc-500">
+                            {video.year}
+                          </span>
+                        </div>
+
+                        <h3 className="mt-4 text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
+                          {displayTitle}
+                        </h3>
+
+                        <p className="mt-3 max-w-lg text-sm leading-relaxed text-zinc-400 sm:text-base">
+                          {video.description}
+                        </p>
+
+                        <div className="mt-6 flex flex-wrap gap-1.5">
+                          {video.tools.map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded-full border border-white/[0.08] bg-black/40 px-3 py-1 font-mono text-[11px] text-zinc-300"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="mt-8 flex flex-wrap items-center gap-3">
+                        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 py-2.5 font-mono text-xs text-white transition-all duration-300 group-hover:border-white group-hover:bg-white group-hover:text-black">
+                          <span>Watch Video &amp; Breakdown</span>
+                          <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        </span>
+                        <a
+                          href={video.watchUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-black/40 px-4 py-2.5 font-mono text-xs text-zinc-300 transition-colors hover:border-[#38BDF8]/50 hover:text-white"
+                        >
+                          <Youtube className="h-3.5 w-3.5 text-[#38BDF8]" />
+                          <span>YouTube</span>
+                        </a>
+                      </div>
+                    </div>
+
+                    <div className="min-w-0 lg:col-span-6">
+                      <VideoPreviewWindow
+                        video={video}
+                        resolvedTitle={displayTitle}
+                        accent={theme.accent}
+                      />
+                    </div>
+                  </div>
+                </SpotlightCard>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
 
-      {/* Project Breakdown & Scene Screening Modal */}
+      {/* Embedded YouTube Player & Breakdown Modal */}
       <AnimatePresence>
-        {activeProject && (
+        {selected && (
           <motion.div
-            key="video-modal"
+            key="yt-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setActiveProject(null)}
-            className="fixed inset-0 z-[90] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+            onClick={() => setSelected(null)}
+            className="fixed inset-0 z-[88] flex items-center justify-center bg-black/80 p-4 backdrop-blur-lg"
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96 }}
+              key="yt-sheet"
+              initial={{ opacity: 0, y: 28, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 18, scale: 0.96 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="max-h-[88vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-white/15 bg-[#120C10] p-5 shadow-2xl sm:p-7"
+              className="relative max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-[28px] border border-white/15 bg-[#090A0E] shadow-2xl"
             >
-              <div className="mb-4 flex items-start justify-between gap-4">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[10px] uppercase tracking-widest text-[#FF6B35]">
-                      {activeProject.category} · {activeProject.format} ·{" "}
-                      {activeProject.year}
-                    </span>
-                    <span
-                      className={cn(
-                        "rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase",
-                        STATUS_BADGE[activeProject.status]
-                      )}
-                    >
-                      {activeProject.status}
-                    </span>
+              <div
+                className={cn(
+                  "relative border-b border-white/10 bg-gradient-to-br p-6 sm:p-8",
+                  VIDEO_THEMES[selected.index % VIDEO_THEMES.length].bg
+                )}
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">
+                        YOUTUBE 0{selected.index + 1} · {selected.video.category}
+                      </span>
+                      <span
+                        className={cn(
+                          "rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase",
+                          STATUS_STYLE[selected.video.status]
+                        )}
+                      >
+                        {selected.video.status}
+                      </span>
+                    </div>
+                    <h3 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-4xl">
+                      {getTitle(selected.video)}
+                    </h3>
+                    <p className="mt-1.5 text-sm text-zinc-300">
+                      {selected.video.tagline}
+                    </p>
                   </div>
-                  <h3 className="mt-1 text-xl font-bold text-white sm:text-2xl">
-                    {activeProject.title}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveProject(null)}
-                  aria-label="Close project screening"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 text-zinc-400 hover:bg-white/10 hover:text-white"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
 
-              <div className="relative aspect-video overflow-hidden rounded-2xl border border-white/10 bg-black">
-                <Image
-                  src={activeProject.thumbnail}
-                  alt={activeProject.title}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 896px"
-                  className="object-cover opacity-85"
-                />
-                <div
-                  className={cn(
-                    "absolute inset-0 bg-gradient-to-t",
-                    activeProject.scenes[modalScene].hue
-                  )}
-                />
-                <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-r from-[#FF2E88] to-[#FF6B35] text-white shadow-creator-glow">
-                    <Play className="ml-1 h-7 w-7 fill-current" />
-                  </span>
-                  <p className="mt-4 font-mono text-xs uppercase tracking-widest text-[#FF6B35]">
-                    BEAT {modalScene + 1} ·{" "}
-                    {activeProject.scenes[modalScene].time}
-                  </p>
-                  <h4 className="mt-1 font-display text-4xl tracking-wider text-white">
-                    {activeProject.scenes[modalScene].label}
-                  </h4>
-                  <p className="mt-1 max-w-lg text-sm text-zinc-200">
-                    {activeProject.scenes[modalScene].caption}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                {activeProject.scenes.map((sc, idx) => (
                   <button
-                    key={sc.label}
                     type="button"
-                    onClick={() => {
-                      playSfx("click");
-                      setModalScene(idx);
-                    }}
-                    className={cn(
-                      "rounded-xl border p-3 text-left transition-colors",
-                      modalScene === idx
-                        ? "border-[#FF2E88] bg-[#FF2E88]/20 text-white"
-                        : "border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white"
-                    )}
+                    onClick={() => setSelected(null)}
+                    aria-label="Close video breakdown"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/40 text-zinc-300 transition-colors hover:bg-white hover:text-black"
                   >
-                    <div className="font-mono text-[10px] text-[#FF6B35]">
-                      {sc.time}
-                    </div>
-                    <div className="mt-0.5 text-xs font-semibold">
-                      {sc.label}
-                    </div>
+                    <X className="h-4 w-4" />
                   </button>
-                ))}
+                </div>
               </div>
 
-              <p className="mt-5 text-sm leading-relaxed text-zinc-300">
-                {activeProject.summary}
-              </p>
+              <div className="space-y-7 p-6 sm:p-8">
+                {/* Real YouTube Iframe Player */}
+                <div className="relative aspect-video overflow-hidden rounded-2xl border border-white/10 bg-black">
+                  <iframe
+                    src={`https://www.youtube.com/embed/${selected.video.youtubeId}?rel=0`}
+                    title={getTitle(selected.video)}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    className="h-full w-full"
+                  />
+                </div>
 
-              <div className="mt-5 border-t border-white/10 pt-4">
-                <p className="font-mono text-[10px] uppercase tracking-widest text-zinc-500">
-                  Skills Demonstrated
+                <p className="text-sm leading-relaxed text-zinc-300">
+                  {selected.video.description}
                 </p>
-                <div className="mt-2.5 flex flex-wrap gap-2">
-                  {activeProject.skillsDemonstrated.map((sk) => (
-                    <span
-                      key={sk}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-zinc-200"
-                    >
-                      <CheckCircle2 className="h-3 w-3 text-[#FF6B35]" />
-                      {sk}
-                    </span>
-                  ))}
+
+                <div>
+                  <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-500">
+                    STORYTELLING, SCRIPTING &amp; EDITING BREAKDOWN
+                  </p>
+                  <div className="divide-y divide-white/[0.08] rounded-2xl border border-white/[0.08] bg-white/[0.02]">
+                    {selected.video.scenes.map((item, i) => {
+                      const open = openAccordion === i;
+                      return (
+                        <button
+                          key={item.label}
+                          type="button"
+                          onClick={() => {
+                            playSfx("click");
+                            setOpenAccordion(open ? -1 : i);
+                          }}
+                          className="w-full px-5 py-3.5 text-left transition-colors hover:bg-white/[0.03]"
+                        >
+                          <div className="flex items-center justify-between gap-4">
+                            <span className="flex items-center gap-3 text-sm font-medium text-white">
+                              <span className="font-mono text-xs text-[#38BDF8]">
+                                {item.time}
+                              </span>
+                              <span>{item.label}</span>
+                            </span>
+                            <ChevronDown
+                              className={cn(
+                                "h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-200",
+                                open && "rotate-180 text-white"
+                              )}
+                            />
+                          </div>
+                          {open && (
+                            <p className="mt-2 pl-12 text-xs text-zinc-400">
+                              {item.caption}
+                            </p>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 border-t border-white/[0.08] pt-5">
+                  <a
+                    href={selected.video.watchUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 font-mono text-xs font-semibold text-black transition-opacity hover:opacity-90"
+                  >
+                    <Youtube className="h-3.5 w-3.5" />
+                    Watch on YouTube
+                  </a>
+                  <a
+                    href={SITE_CONFIG.socials.youtube}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 py-2.5 font-mono text-xs text-white hover:bg-white/10"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    Open Channel
+                  </a>
                 </div>
               </div>
             </motion.div>

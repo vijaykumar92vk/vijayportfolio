@@ -47,7 +47,7 @@ const instrumentSerif = Instrument_Serif({
 export const metadata: Metadata = {
   title: "Vijay Kumar G — CSE (AI & ML) · Software Developer & Content Creator",
   description:
-    "Portfolio of Vijay Kumar G — 2nd-year B.Tech CSE (AI & ML) student at NIAT × Yenepoya, aspiring software developer, creative technologist, filmmaker & Vice President of NIAT Mangalore Media Club.",
+    "Portfolio of Vijay Kumar G — 2nd-year B.Tech CSE (AI & ML) student at NIAT × Yenepoya, aspiring software developer, social media strategist, filmmaker & Media Club President of NIAT Mangalore.",
   keywords: [
     "Vijay Kumar G",
     "NIAT Mangalore",

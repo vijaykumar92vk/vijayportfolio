@@ -207,7 +207,7 @@ export function BentoProjects() {
                 >
                   <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
                     {/* Left Copy */}
-                    <div className="flex flex-col justify-between lg:col-span-6">
+                    <div className="flex min-w-0 flex-col justify-between lg:col-span-6">
                       <div>
                         <div className="flex flex-wrap items-center gap-2.5">
                           <span className="font-mono text-xs tracking-[0.22em] text-zinc-500">
@@ -256,7 +256,7 @@ export function BentoProjects() {
                     </div>
 
                     {/* Right Elevated Visual Preview */}
-                    <div className="lg:col-span-6">
+                    <div className="min-w-0 lg:col-span-6">
                       <ShowcaseVisual project={project} accent={theme.accent} />
                     </div>
                   </div>

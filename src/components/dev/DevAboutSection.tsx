@@ -25,7 +25,7 @@ export function DevAboutSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.65 }}
-            className="lg:sticky lg:top-28 lg:col-span-5"
+            className="min-w-0 lg:sticky lg:top-28 lg:col-span-5"
           >
             <SpotlightCard
               spotlightColor="rgba(56, 189, 248, 0.12)"
@@ -73,7 +73,7 @@ export function DevAboutSection() {
           </motion.div>
 
           {/* Right Editorial Narrative + Aceternity TracingBeam */}
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             <TracingBeam>
               <div className="space-y-8">
                 {/* Clean Hey! Editorial Statement */}

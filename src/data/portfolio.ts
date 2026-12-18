@@ -78,7 +78,57 @@ export interface VerticalReel {
   accent: string;
   secondary: string;
   thumbnail: string;
+  reelUrl?: string;
+  instagramId?: string;
   beats: string[];
+}
+
+export interface YouTubeVideoItem {
+  id: string;
+  title: string;
+  tagline: string;
+  description: string;
+  category: string;
+  year: string;
+  status: ProjectStatus;
+  format: string;
+  duration: string;
+  highlightTag: string;
+  thumbnail: string;
+  youtubeId?: string;
+  watchUrl: string;
+  tools: string[];
+  highlights: { label: string; value: string }[];
+  scenes: { time: string; label: string; caption: string }[];
+  skillsDemonstrated: string[];
+}
+
+export interface CreativeSkillNode {
+  id: string;
+  name: string;
+  category: "storytelling" | "editing" | "thumbnails" | "strategy" | "ai_workflow";
+  proficiency: SkillLevel;
+  tagline: string;
+  subSkills: string[];
+}
+
+export interface AIWorkflowStage {
+  id: string;
+  step: string;
+  title: string;
+  subtitle: string;
+  summary: string;
+  tools: string[];
+  output: string;
+}
+
+export interface CreatorMomentPhoto {
+  id: string;
+  src: string;
+  title: string;
+  tag: string;
+  caption: string;
+  objectPosition?: string;
 }
 
 export interface TimelineMilestone {
@@ -126,7 +176,7 @@ export const SITE_CONFIG = {
   githubUsername: "vijaykumar92vk",
   youtubeChannel: "Vijay Kumar",
   instagramHandle: "@92vijaykumarvk",
-  email: "vijaykumar92vk@gmail.com",
+  email: "viijaykumar92vk92@gmail.com",
   location: "Mangalore, India",
   timezone: "Asia/Kolkata",
   timezoneLabel: "IST",
@@ -140,28 +190,28 @@ export const SITE_CONFIG = {
   identities: [
     "Aspiring Software Developer",
     "CSE (AI & ML) Student",
-    "Creative Technologist",
-    "Content Creator",
-    "Video Editor",
-    "Visual Storyteller",
+    "Social Media Strategist",
+    "Media Club President",
+    "Content Creator & Storyteller",
+    "AI Video Workflow Builder",
   ],
   positioningStatement:
-    "I'm a Computer Science Engineering student, developer and creative technologist exploring the intersection of software engineering, artificial intelligence and creative media. I enjoy building digital experiences, experimenting with emerging technologies and telling stories through content creation.",
+    "I'm a Computer Science Engineering student, developer, and social media strategist at NIAT Mangalore exploring the intersection of software engineering, AI video workflows, and visual storytelling. As Media Club President, I manage campus media pages, host content creation and communication events, and help students build strong content profiles.",
   introduction:
-    "I'm a second-year Computer Science Engineering student specializing in Artificial Intelligence and Machine Learning, passionate about software development, emerging technologies and creative problem-solving. Alongside engineering, I'm a content creator and visual storyteller interested in video production, cinematography, motion graphics and digital media.",
+    "I'm a second-year Computer Science Engineering student specializing in AI & ML at NIAT × Yenepoya. Alongside engineering, I serve as Media Club President of NIAT Mangalore campus, handle the NIAT Mangalore media page and AWS Student Builder Group campus page, and craft high-retention stories through scripting, thumbnails, video editing, and end-to-end AI video workflows.",
   availability:
-    "Open to SWE / AI-ML internships, web builds & creative collaborations",
+    "Open to SWE / AI-ML internships, social media strategy & creative collaborations",
   socials: {
     github: "https://github.com/vijaykumar92vk",
-    youtube: "https://youtube.com",
+    youtube: "https://www.youtube.com/@Vijaykumar92vk",
     instagram: "https://instagram.com/92vijaykumarvk",
     linkedin: "https://linkedin.com",
   },
   resume: {
     title:
-      "B.Tech CSE (AI & ML) Student · Aspiring Software Developer & Creative Technologist",
+      "B.Tech CSE (AI & ML) Student · Social Media Strategist · Media Club President",
     summary:
-      "Second-year Computer Science Engineering (AI & ML) student at NIAT × Yenepoya combining full-stack web development, DSA, and AI/creative automation exploration with visual storytelling, video production, and student media leadership.",
+      "Second-year CSE (AI & ML) student at NIAT × Yenepoya combining full-stack web development and AI video editing automation with social media strategy, storytelling, scripting, thumbnail design, and campus leadership as Media Club President.",
     education: [
       {
         period: "2025 — Present (2nd Year)",
@@ -177,21 +227,21 @@ export const SITE_CONFIG = {
     experience: [
       {
         period: "2026 — Present",
-        role: "Vice President & Social Media Lead",
-        org: "NIAT Mangalore Media Club",
+        role: "Media Club President & Social Media Strategist",
+        org: "NIAT Mangalore Media Club · NIAT Mangalore Media · AWS Student Builder Group",
         bullets: [
-          "Co-led club planning and execution, conducting 2–3 creative photography, videography & filmmaking activities per month.",
-          "Organized flagship campus events including Frame Fest and The Creator Experience (Aug 27, 2026 at YSET Auditorium).",
-          "Managed event promotions, workshop coverage & reels—achieving ~1.5 lakh social media reach in seven days.",
+          "Lead the NIAT Mangalore Media Club as President—covering and conducting campus events on content creation, communication in content creation, and helping students build their content profiles.",
+          "Manage social media marketing and page strategy for the NIAT Mangalore media page and the AWS Student Builder Group on campus.",
+          "Organized flagship events including Frame Fest and The Creator Experience—driving ~1.5 lakh social media reach in seven days.",
         ],
       },
       {
         period: "Ongoing",
-        role: "Independent Content Creator & Visual Storyteller",
-        org: "YouTube (Vijay Kumar) & Instagram (@92vijaykumarvk)",
+        role: "Content Creator, Storyteller & AI Video Workflow Builder",
+        org: "YouTube (@Vijaykumar92vk) & Instagram (@92vijaykumarvk)",
         bullets: [
-          "Produced travel films (First Solo Ride at 18, South Goa Cinematic Vlog) and the Engineering Life college series.",
-          "Awarded GRIT Award 2026 (Content Creation) and selected for the 3-day NIAT Creator Fest workshop in Hyderabad.",
+          "Produced travel films and campus vlogs with strong focus on storytelling, scripting, thumbnail design, and audience communication.",
+          "Currently building an end-to-end AI video making and editing workflow; honored with the GRIT Content Creator Award, Outreach Excellence Award, and Strategic Leadership Award.",
         ],
       },
     ],
@@ -604,6 +654,319 @@ export const CAREER_GOALS = {
   ],
 };
 
+export const CREATOR_EXPLORING = [
+  "AI video making & complete editing workflow automation",
+  "High-retention storytelling & narrative scriptwriting",
+  "Click-worthy YouTube thumbnail packaging & contrast",
+  "Communication in content creation & on-camera confidence",
+  "Helping students build their personal content profiles",
+  "Social media marketing & growth strategy for NIAT Mangalore",
+  "Community media storytelling for AWS Student Builder Group",
+  "Programmatic motion & automated short-form clipping",
+];
+
+export const CREATOR_FOCUS_PILLARS: CreativeSkillNode[] = [
+  // 01: Storytelling & Scripting
+  {
+    id: "storytelling",
+    name: "Visual Storytelling",
+    category: "storytelling",
+    proficiency: "Proficient",
+    tagline: "Structuring personal journeys, travel vlogs, and campus narratives that hold attention",
+    subSkills: ["Narrative Arcs", "Hook Engineering", "Emotional Pacing", "Retention Beats"],
+  },
+  {
+    id: "scripting",
+    name: "Scripting & Ideation",
+    category: "storytelling",
+    proficiency: "Proficient",
+    tagline: "Writing sharp spoken hooks, structured video outlines, and punchy reel scripts",
+    subSkills: ["Opening Hooks", "Storyboarding", "CTA Flow", "Series Concepts"],
+  },
+  {
+    id: "communication",
+    name: "Communication in Content Creation",
+    category: "storytelling",
+    proficiency: "Working Knowledge",
+    tagline: "On-camera clarity, confident delivery, and mentoring students to speak naturally",
+    subSkills: ["On-Camera Delivery", "Voice Modulation", "Workshops", "Student Coaching"],
+  },
+  // 02: Video Editing & Color
+  {
+    id: "premiere",
+    name: "Adobe Premiere Pro & CapCut",
+    category: "editing",
+    proficiency: "Proficient",
+    tagline: "Long-form YouTube pacing, fast-cut Reels, sound design, and B-roll rhythm",
+    subSkills: ["Timeline Sequencing", "Sound Design", "Speed Ramping", "Reels & Shorts"],
+  },
+  {
+    id: "resolve-ae",
+    name: "DaVinci Resolve & After Effects",
+    category: "editing",
+    proficiency: "Working Knowledge",
+    tagline: "Cinematic color grading, kinetic typography, and clean motion compositing",
+    subSkills: ["Color Grading", "Kinetic Type", "Motion Graphics", "Transitions"],
+  },
+  // 03: Thumbnails & Design
+  {
+    id: "thumbnails",
+    name: "Thumbnail Strategy & Design",
+    category: "thumbnails",
+    proficiency: "Proficient",
+    tagline: "Crafting bold visual contrast, curiosity gaps, and clean typography in Photoshop & Canva",
+    subSkills: ["Subject Separation", "CTR Packaging", "Color Contrast", "Adobe Photoshop"],
+  },
+  {
+    id: "posters",
+    name: "Campus Event Branding",
+    category: "thumbnails",
+    proficiency: "Proficient",
+    tagline: "Visual identities, posters, and announcements for NIAT Mangalore & AWS Student Builder Group",
+    subSkills: ["Event Posters", "Social Carousels", "Canva Systems", "Visual Hierarchy"],
+  },
+  // 04: Social Strategy & Pages
+  {
+    id: "social-strategy",
+    name: "Social Media Marketing & Strategy",
+    category: "strategy",
+    proficiency: "Proficient",
+    tagline: "End-to-end content calendars, reel distribution, and audience growth (~1.5L 7-day reach)",
+    subSkills: ["NIAT Mangalore Media", "AWS Student Builder Group", "Campaign Planning", "Analytics"],
+  },
+  {
+    id: "content-profiles",
+    name: "Student Content Profile Building",
+    category: "strategy",
+    proficiency: "Proficient",
+    tagline: "Helping NIAT Mangalore students launch, position, and grow their creator presence",
+    subSkills: ["Profile Audits", "Niche Positioning", "Content Events", "Peer Mentorship"],
+  },
+  // 05: AI Video Workflow
+  {
+    id: "ai-video-making",
+    name: "AI Video Making & Editing Workflow",
+    category: "ai_workflow",
+    proficiency: "Exploring",
+    tagline: "Currently building a complete AI-assisted video making, clipping, captioning & editing pipeline",
+    subSkills: ["AI Scripting", "Long → Short Clipping", "Auto Captions", "Remotion + React"],
+  },
+  {
+    id: "creative-automation",
+    name: "Programmatic Motion & Tooling",
+    category: "ai_workflow",
+    proficiency: "Exploring",
+    tagline: "Combining React/Remotion code compositions with traditional editing taste",
+    subSkills: ["Remotion CLI", "Google Antigravity", "Python Pipelines", "Batch Rendering"],
+  },
+];
+
+export const AI_VIDEO_WORKFLOW_STAGES: AIWorkflowStage[] = [
+  {
+    id: "stage-script",
+    step: "01",
+    title: "Ideation & Hook Scripting",
+    subtitle: "Story-first prompts + retention structure",
+    summary:
+      "Turn raw ideas, campus stories, or travel footage notes into structured 3-act scripts with sharp first-3-second hooks and clear communication beats.",
+    tools: ["Storytelling Frameworks", "AI Prompting", "Hook Matrix"],
+    output: "Script + Beat Sheet",
+  },
+  {
+    id: "stage-capture",
+    step: "02",
+    title: "Visual & AI Asset Generation",
+    subtitle: "A-roll + B-roll + AI motion plates",
+    summary:
+      "Blend authentic camera footage with AI-generated visual sequences, motion backgrounds, and sound beds tailored to the narrative mood.",
+    tools: ["Camera B-Roll", "AI Video Gen", "Soundscapes"],
+    output: "Organized Media Bin",
+  },
+  {
+    id: "stage-cut",
+    step: "03",
+    title: "Smart Rough Cut & Highlight Clipping",
+    subtitle: "Long-form to high-retention short cuts",
+    summary:
+      "Detect high-energy moments, trim dead air automatically, and spin multi-platform vertical Reels/Shorts cuts from flagship YouTube timelines.",
+    tools: ["Premiere Pro", "Auto-Highlight Logic", "Pacing Rules"],
+    output: "Tight Timeline Cut",
+  },
+  {
+    id: "stage-motion",
+    step: "04",
+    title: "Kinetic Captions & Color Finish",
+    subtitle: "Remotion code motion + DaVinci grade",
+    summary:
+      "Layer programmatic React/Remotion typography, synchronized animated captions, transitions, and cohesive film color grading.",
+    tools: ["Remotion", "After Effects", "DaVinci Resolve"],
+    output: "Mastered 9:16 & 16:9",
+  },
+  {
+    id: "stage-package",
+    step: "05",
+    title: "Thumbnail Packaging & Distribution",
+    subtitle: "CTR-tested visuals + strategic rollout",
+    summary:
+      "Pair every export with a high-contrast thumbnail, title hook, and coordinated posting cadence across YouTube, Instagram, and campus pages.",
+    tools: ["Photoshop", "Canva", "Platform Analytics"],
+    output: "Publish-Ready Drop",
+  },
+];
+
+export const YOUTUBE_VIDEOS: YouTubeVideoItem[] = [
+  {
+    id: "yt-4wCz9AOYxwo",
+    title: "Watch This Before Your First Year Ends or Regret It",
+    tagline: "Honest engineering student advice, communication & campus growth lessons",
+    description:
+      "Featured YouTube video covering key college lessons, communication mindset, and what first-year engineering students should act on early—built with strong hook scripting and retention pacing.",
+    category: "Featured YouTube Video",
+    year: "2026",
+    status: "Completed",
+    format: "YouTube Video",
+    duration: "Featured",
+    highlightTag: "First-Year Strategy & Story",
+    thumbnail: "https://i.ytimg.com/vi/4wCz9AOYxwo/hqdefault.jpg",
+    youtubeId: "4wCz9AOYxwo",
+    watchUrl: "https://youtu.be/4wCz9AOYxwo?si=HC0R8jQ1qP2TchEY",
+    tools: ["Storytelling", "Scripting", "Thumbnail Design", "Premiere Pro"],
+    highlights: [
+      { label: "Format", value: "YouTube" },
+      { label: "Focus", value: "Story & Hook" },
+      { label: "Channel", value: "@Vijaykumar92vk" },
+    ],
+    scenes: [
+      {
+        time: "00:00",
+        label: "Opening Hook",
+        caption: "Direct, curiosity-driven opening speaking straight to college students.",
+      },
+      {
+        time: "02:15",
+        label: "Core Reality Check",
+        caption: "Breaking down communication, consistency, and building skills early.",
+      },
+      {
+        time: "05:30",
+        label: "Actionable Steps",
+        caption: "Practical habits for projects, content creation, and campus growth.",
+      },
+      {
+        time: "08:00",
+        label: "Closing Takeaway",
+        caption: "Memorable final beat designed for retention and student shares.",
+      },
+    ],
+    skillsDemonstrated: [
+      "Hook Scripting",
+      "Communication in Content Creation",
+      "Thumbnail Packaging",
+      "Retention Editing",
+    ],
+  },
+  {
+    id: "yt-dQMmDN9ZgtU",
+    title: "Featured YouTube Production #02",
+    tagline: "Visual storytelling, scripted pacing & cinematic post-production",
+    description:
+      "Selected flagship YouTube video showcasing end-to-end production—from ideation, scripting, and thumbnail contrast to timeline pacing, sound design, and color grading.",
+    category: "Featured YouTube Video",
+    year: "2026",
+    status: "Completed",
+    format: "YouTube Video",
+    duration: "Featured",
+    highlightTag: "@Vijaykumar92vk",
+    thumbnail: "https://i.ytimg.com/vi/dQMmDN9ZgtU/hqdefault.jpg",
+    youtubeId: "dQMmDN9ZgtU",
+    watchUrl: "https://youtu.be/dQMmDN9ZgtU?si=uRt230hvHjh_n2QC",
+    tools: ["Premiere Pro", "DaVinci Resolve", "Photoshop", "Storytelling"],
+    highlights: [
+      { label: "Format", value: "YouTube" },
+      { label: "Craft", value: "Edit & Grade" },
+      { label: "Channel", value: "@Vijaykumar92vk" },
+    ],
+    scenes: [
+      {
+        time: "00:00",
+        label: "Visual Cold Open",
+        caption: "High-retention opening frame setting tone and curiosity.",
+      },
+      {
+        time: "03:00",
+        label: "Story Progression",
+        caption: "Structured narrative beats supported by paced B-roll.",
+      },
+      {
+        time: "06:40",
+        label: "Audio & Color Mood",
+        caption: "Layered sound design and cohesive color grading pass.",
+      },
+      {
+        time: "09:30",
+        label: "Outro & Packaging",
+        caption: "Closing narrative wrap paired with high-contrast thumbnail design.",
+      },
+    ],
+    skillsDemonstrated: [
+      "Visual Storytelling",
+      "B-Roll Sequencing",
+      "Color Grading",
+      "Thumbnail Design",
+    ],
+  },
+  {
+    id: "yt-JvOYXxSQArk",
+    title: "Featured YouTube Production #03",
+    tagline: "Campus creator storytelling, pacing & audience connection",
+    description:
+      "Featured YouTube upload blending relatable storytelling, clear on-camera communication, and sharp post-production crafted for young creators and students.",
+    category: "Featured YouTube Video",
+    year: "2026",
+    status: "Completed",
+    format: "YouTube Video",
+    duration: "Featured",
+    highlightTag: "@Vijaykumar92vk",
+    thumbnail: "https://i.ytimg.com/vi/JvOYXxSQArk/hqdefault.jpg",
+    youtubeId: "JvOYXxSQArk",
+    watchUrl: "https://youtu.be/JvOYXxSQArk?si=lDs66QmOnKH5BFVa",
+    tools: ["Scripting", "Premiere Pro", "Canva", "Sound Design"],
+    highlights: [
+      { label: "Format", value: "YouTube" },
+      { label: "Focus", value: "Communication" },
+      { label: "Channel", value: "@Vijaykumar92vk" },
+    ],
+    scenes: [
+      {
+        time: "00:00",
+        label: "Intro Hook",
+        caption: "Immediate framing of the video topic and viewer takeaway.",
+      },
+      {
+        time: "02:45",
+        label: "Key Narrative",
+        caption: "Clear, authentic delivery with rhythm-matched cuts.",
+      },
+      {
+        time: "05:50",
+        label: "Visual Support",
+        caption: "Clean overlays, B-roll pacing, and audio reinforcement.",
+      },
+      {
+        time: "08:15",
+        label: "Wrap-Up",
+        caption: "Concise closing reflection driving audience engagement.",
+      },
+    ],
+    skillsDemonstrated: [
+      "Scripting & Hooks",
+      "On-Camera Communication",
+      "Video Editing",
+      "Audience Engagement",
+    ],
+  },
+];
+
 export const SHOWREEL_CHAPTERS = [
   {
     time: 0,
@@ -915,6 +1278,22 @@ export const CREATOR_PROJECTS: CreatorProject[] = [
 
 export const THUMBNAIL_CASES: ThumbnailCase[] = [
   {
+    id: "case-rog-strix-g16",
+    title: "ASUS ROG Strix G16 — Tech Review Thumbnail",
+    context: "Raw Studio Shot → High-CTR YouTube Packaging",
+    focusLabel: "CTR Packaging & Lighting",
+    status: "Completed",
+    rawImage: "/images/thumb-rog-raw.jpg",
+    finalImage: "/images/thumb-rog-final.jpg",
+    overlayHeadline: "",
+    overlayBadge: "TECH REVIEW",
+    notes: [
+      "Re-composed from a flat desk unboxing photo into an expressive focal portrait + glowing laptop hero",
+      "Added magenta/amber rim lighting, flame energy backdrop, and clean '16-CORE!?' curiosity hook",
+      "Bold multi-tier typography ('ASUS ROG STRIX G16: THE BEAST IS REAL!') engineered for mobile CTR",
+    ],
+  },
+  {
     id: "case-travel-grade",
     title: "Travel Film & Documentary Color Grade",
     context: "Solo Ride & South Goa Visual Packaging",
@@ -966,69 +1345,116 @@ export const THUMBNAIL_CASES: ThumbnailCase[] = [
 
 export const VERTICAL_REELS: VerticalReel[] = [
   {
-    id: "reel-solo-ride",
-    title: "First Solo Ride at 18 — Western Ghats Cut",
-    hook: "Packing a camera, hitting the road solo from Mangalore, and capturing the journey.",
+    id: "reel-DfyZeVZRKDU",
+    title: "Featured Instagram Reel #01",
+    hook: "High-retention vertical storytelling, scripted hook & pacing from @92vijaykumarvk.",
     platform: "Reels",
-    categoryTag: "Travel Filmmaking",
+    categoryTag: "Instagram Reel",
     status: "Completed",
-    duration: "0:32",
-    accent: "#FF6B35",
-    secondary: "#FF2E88",
+    duration: "Reel 01",
+    accent: "#38BDF8",
+    secondary: "#A78BFA",
     thumbnail: "/images/thumb-doc-final.jpg",
-    beats: ["Departure", "Temple Stop", "Ghat Roads", "Reflection"],
+    reelUrl: "https://www.instagram.com/reel/DfyZeVZRKDU/",
+    instagramId: "DfyZeVZRKDU",
+    beats: ["Hook", "Story Beat", "Pacing", "Takeaway"],
   },
   {
-    id: "reel-south-goa",
-    title: "South Goa — Hidden Trails & Color Grade",
-    hook: "Documenting quiet South Goa frames with B-roll pacing and warm cinema color.",
-    platform: "Shorts",
-    categoryTag: "Travel Vlog",
-    status: "Completed",
-    duration: "0:38",
-    accent: "#FF2E88",
-    secondary: "#00E5FF",
-    thumbnail: "/images/thumb-setup-final.jpg",
-    beats: ["Establisher", "B-Roll Cuts", "Color Grade", "Audio Mix"],
-  },
-  {
-    id: "reel-creator-exp",
-    title: "A Day in a Life — The Creator Experience",
-    hook: "15–30s Reels challenge format organized at YSET Auditorium for NIAT Media Club.",
+    id: "reel-DgX6ve5BHG_",
+    title: "Featured Instagram Reel #02",
+    hook: "Visual storytelling, rhythm-synced edits & audience engagement cut.",
     platform: "Reels",
-    categoryTag: "NIAT Media Club",
+    categoryTag: "Instagram Reel",
     status: "Completed",
-    duration: "0:28",
-    accent: "#FF2E88",
-    secondary: "#FF6B35",
+    duration: "Reel 02",
+    accent: "#38BDF8",
+    secondary: "#34D399",
     thumbnail: "/images/thumb-setup-final.jpg",
-    beats: ["Challenge Brief", "Campus Shoot", "Fast Cuts", "Winners"],
+    reelUrl: "https://www.instagram.com/reel/DgX6ve5BHG_/",
+    instagramId: "DgX6ve5BHG_",
+    beats: ["Opener", "Visual Cut", "Sound Sync", "Finish"],
   },
   {
-    id: "reel-eng-life",
-    title: "Engineering Life — Lessons From Year One",
-    hook: "Confidence, communication, and real student takeaways from 1st-year engineering.",
-    platform: "Shorts",
-    categoryTag: "College Series",
-    status: "Ongoing",
-    duration: "0:42",
-    accent: "#FF6B35",
-    secondary: "#FF2E88",
-    thumbnail: "/images/thumb-doc-final.jpg",
-    beats: ["Hook", "Real Story", "Key Lesson", "Takeaway"],
-  },
-  {
-    id: "reel-remotion",
-    title: "Programmatic Motion — Remotion × React Test",
-    hook: "Animating typography and scene transitions purely through code & creative workflows.",
+    id: "reel-Da-CGJ9vAgr",
+    title: "Featured Instagram Reel #03",
+    hook: "Campus media & creator storytelling crafted for Instagram Reels.",
     platform: "Reels",
-    categoryTag: "Creative Tech",
-    status: "Experimental",
-    duration: "0:25",
-    accent: "#00E5FF",
-    secondary: "#FF2E88",
+    categoryTag: "Instagram Reel",
+    status: "Completed",
+    duration: "Reel 03",
+    accent: "#A78BFA",
+    secondary: "#38BDF8",
     thumbnail: "/images/thumb-motion-final.jpg",
-    beats: ["React Scene", "Spring Timing", "Typography", "Render Out"],
+    reelUrl: "https://www.instagram.com/reel/Da-CGJ9vAgr/",
+    instagramId: "Da-CGJ9vAgr",
+    beats: ["Hook", "Narrative", "Transitions", "CTA"],
+  },
+];
+
+export const CREATOR_PHOTOS: CreatorMomentPhoto[] = [
+  {
+    id: "photo-grit-award",
+    src: "/images/creator/moment-grit-award.jpg",
+    title: "GRIT Awards 2026 Stage",
+    tag: "GRIT Content Creator Award",
+    caption: "Receiving the GRIT Content Creator Award on stage for consistent storytelling and digital creation.",
+    objectPosition: "50% 20%",
+  },
+  {
+    id: "photo-awards-trophy",
+    src: "/images/creator/moment-awards-trophy.jpg",
+    title: "Media Club Trophy & Certificates",
+    tag: "Awards & Recognition",
+    caption: "Content Creator Award, Outstanding Excellence Award, and Strategic Leadership Award from NIAT Media Club.",
+    objectPosition: "50% 50%",
+  },
+  {
+    id: "photo-creator-fest",
+    src: "/images/creator/moment-creator-fest.jpg",
+    title: "NIAT Student Creator Fest",
+    tag: "Hyderabad Creator Workshop",
+    caption: "Selected for the 3-day NIAT Student Creator Fest workshop in Hyderabad.",
+    objectPosition: "50% 18%",
+  },
+  {
+    id: "photo-gimbal-shoot",
+    src: "/images/creator/moment-gimbal-shoot.jpg",
+    title: "Campus Event Live Filming",
+    tag: "NIAT Mangalore Media Club",
+    caption: "Shooting live campus event coverage and promotional reels on gimbal as Media Club President.",
+    objectPosition: "50% 18%",
+  },
+  {
+    id: "photo-genai-finalist",
+    src: "/images/creator/moment-genai-finalist.jpg",
+    title: "S-VYASA Gen AI Challenge Finalist",
+    tag: "Finalist Recognition",
+    caption: "Representing NIAT Mangalore at India's Largest Gen AI Challenge as a Finalist.",
+    objectPosition: "50% 20%",
+  },
+  {
+    id: "photo-ai-summit",
+    src: "/images/creator/moment-ai-summit.jpg",
+    title: "AI Impact Summit",
+    tag: "Tech & Creator Event",
+    caption: "Capturing moments at the AI Impact Summit alongside fellow builders and speakers.",
+    objectPosition: "50% 22%",
+  },
+  {
+    id: "photo-creators-lab",
+    src: "/images/creator/moment-creators-lab.jpg",
+    title: "Creator's Lab Cohort",
+    tag: "Community & Strategy",
+    caption: "With the Creator's Lab cohort celebrating storytelling, personal branding, and content profiles.",
+    objectPosition: "50% 24%",
+  },
+  {
+    id: "photo-community-session",
+    src: "/images/creator/moment-community-session.jpg",
+    title: "Content & Communication Session",
+    tag: "Creator Meetup",
+    caption: "Interactive creator discussion on storytelling, camera confidence, and content communication.",
+    objectPosition: "50% 22%",
   },
 ];
 
@@ -1117,26 +1543,37 @@ export const CREATIVE_SKILL_GROUPS = [
 
 export const LEADERSHIP_ROLES: LeadershipRole[] = [
   {
-    id: "niat-media-vp",
+    id: "niat-media-president",
     organization: "NIAT Mangalore Media Club",
-    role: "Vice President",
-    year: "2026",
-    highlight: "2–3 creative campus activities per month",
+    role: "Media Club President",
+    year: "2026 — Present",
+    highlight: "Content Creation · Communication · Profile Building",
     responsibilities: [
-      "Helped lead and coordinate the media club alongside the club president and core team.",
-      "Planned and conducted approximately 2–3 creative filmmaking, photography, and media activities each month.",
-      "Coordinated photography/videography coverage, event promotions, and student participation across campus.",
+      "Serve as President of the NIAT Mangalore campus Media Club, leading student creators, editors, and event production.",
+      "Cover and conduct hands-on campus events on content creation, communication in content creation, and visual storytelling.",
+      "Mentor and help students build their personal content profiles from ideation and scripting to confident on-camera delivery.",
     ],
   },
   {
-    id: "niat-social-media",
-    organization: "NIAT Mangalore Media",
-    role: "Social Media Management & Production",
-    year: "2026",
+    id: "niat-social-strategist",
+    organization: "NIAT Mangalore Media Page",
+    role: "Social Media Marketing & Strategist",
+    year: "2026 — Present",
     highlight: "~1.5 Lakh reach in 7 days",
     responsibilities: [
-      "Managed social media content planning, promotional reel creation, event announcements, and workshop coverage.",
-      "Coordinated publishing schedules, digital media workflows, and audience engagement—achieving ~1.5 lakh social reach in seven days.",
+      "Handle the official NIAT Mangalore media page—planning campaigns, scripting promotional reels, and managing publishing cadence.",
+      "Align campus events, student stories, and high-retention short-form formats—achieving ~1.5 lakh social media reach in seven days.",
+    ],
+  },
+  {
+    id: "aws-student-builder-media",
+    organization: "AWS Student Builder Group · NIAT Mangalore",
+    role: "Campus Media & Page Strategist",
+    year: "2026 — Present",
+    highlight: "Tech Community Storytelling",
+    responsibilities: [
+      "Handle the social media page for our campus AWS Student Builder Group, translating technical sessions into engaging visual content.",
+      "Produce event announcements, speaker spotlights, recap reels, and community creatives that boost student participation.",
     ],
   },
 ];
@@ -1149,23 +1586,24 @@ export const MAJOR_EVENTS: MajorEvent[] = [
     venue: "B Block, 4th Floor Auditorium, YSET",
     budget: "~₹1,800 prize budget",
     summary:
-      "Campus creator showcase designed to spark hands-on short-form storytelling and visual craft among engineering students.",
+      "Campus creator showcase designed to spark hands-on short-form storytelling, communication, and student content profiles.",
     activities: [
       "Planned the 'A Day in a Life' 15–30 second Reels challenge format",
       "Coordinated a cinematic photography contest & live event execution",
-      "Managed event promotion, student participation, and prize coordination",
+      "Helped participants structure hooks, storytelling, and content profiles",
     ],
   },
   {
     id: "frame-fest",
-    name: "Frame Fest",
+    name: "Frame Fest & Content Workshops",
     date: "2026",
-    venue: "NIAT Mangalore",
+    venue: "NIAT Mangalore Campus",
     summary:
-      "Creative media-focused campus festival celebrating student filmmaking, photography, and visual storytelling.",
+      "Campus media festival and recurring sessions covering content creation, communication in content creation, and creator profile building.",
     activities: [
-      "Encouraged active student participation in filmmaking and photography",
-      "Coordinated creative challenge tracks, media coverage, and event execution",
+      "Conducted practical sessions on storytelling, scripting, and on-camera communication",
+      "Guided students in building consistent Instagram & YouTube content profiles",
+      "Coordinated filmmaking tracks, live coverage, and promotional reels",
     ],
   },
 ];
@@ -1173,10 +1611,29 @@ export const MAJOR_EVENTS: MajorEvent[] = [
 export const ACHIEVEMENTS: AchievementItem[] = [
   {
     id: "grit-2026",
-    title: "GRIT Award 2026",
-    category: "Content Creation Category",
+    title: "GRIT Content Creator Award",
+    category: "Content Creation · GRIT 2026",
     year: "2026",
-    detail: "Recognized for consistency and sustained growth in content creation.",
+    detail:
+      "Awarded for consistency, authentic storytelling, and sustained growth across travel films, campus vlogs, and short-form content.",
+    world: "creator",
+  },
+  {
+    id: "outreach-excellence",
+    title: "Outreach Excellence Award",
+    category: "Outreach & Social Strategy",
+    year: "2026",
+    detail:
+      "Recognized for high-impact campus outreach, social media marketing campaigns, and community growth across NIAT Mangalore.",
+    world: "hybrid",
+  },
+  {
+    id: "strategic-leadership-award",
+    title: "Strategic Leadership Award",
+    category: "NIAT Mangalore Media Club",
+    year: "2026",
+    detail:
+      "Awarded by the Media Club for strategic vision, leading campus media initiatives, mentoring student creators, and scaling club impact.",
     world: "creator",
   },
   {
@@ -1189,28 +1646,12 @@ export const ACHIEVEMENTS: AchievementItem[] = [
     world: "creator",
   },
   {
-    id: "outreach-excellence",
-    title: "Outreach Excellence Award",
-    category: "Outreach & Community",
-    year: "2026",
-    detail: "Recognized for high-impact campus outreach and promotional initiatives.",
-    world: "hybrid",
-  },
-  {
     id: "digital-engagement",
     title: "Digital Engagement Award",
     category: "Digital Media",
     year: "2026",
     detail:
-      "Recognized for driving digital audience engagement and media contributions.",
-    world: "creator",
-  },
-  {
-    id: "content-creator-award",
-    title: "Content Creator Award",
-    category: "Creative Production",
-    year: "2026",
-    detail: "Recognition for original video storytelling and consistent media creation.",
+      "Recognized for driving digital audience engagement (~1.5L 7-day reach) and media contributions.",
     world: "creator",
   },
   {
@@ -1219,7 +1660,7 @@ export const ACHIEVEMENTS: AchievementItem[] = [
     category: "Leadership & Execution",
     year: "2026",
     detail:
-      "Recognized for planning and executing flagship student media events.",
+      "Recognized for planning and executing flagship student content creation and media events.",
     world: "hybrid",
   },
 ];
@@ -1273,19 +1714,19 @@ export const TIMELINE_MILESTONES: TimelineMilestone[] = [
   {
     year: "2026",
     world: "creator",
-    title: "Media Leadership & Recognition",
-    subtitle: "Vice President · NIAT Mangalore Media Club",
+    title: "Media Club President & Strategy",
+    subtitle: "NIAT Mangalore Media Club · AWS Student Builder Group",
     description:
-      "Co-led campus media operations, organized Frame Fest & The Creator Experience, drove ~1.5L 7-day social reach, earned GRIT Award 2026, and attended NIAT Creator Fest Hyderabad.",
-    highlights: ["GRIT Award 2026", "NIAT Creator Fest Hyd", "~1.5L 7-Day Reach"],
+      "Appointed Media Club President and social media strategist—handling NIAT Mangalore Media & AWS Student Builder Group pages, hosting content & communication events, and winning GRIT Content Creator, Outreach Excellence & Strategic Leadership awards.",
+    highlights: ["Media Club President", "GRIT · Outreach · Leadership", "~1.5L 7-Day Reach"],
   },
   {
     year: "NOW & NEXT",
     world: "hybrid",
-    title: "Engineering × Creative Automation",
-    subtitle: "Remotion · AI Workflows · Programmatic Video",
+    title: "AI Video Making & Editing Workflow",
+    subtitle: "Storytelling · Scripting · Remotion · AI Automation",
     description:
-      "Combining software engineering, AI, and visual media—exploring Google Antigravity, Remotion programmatic video generation, and automated long-form-to-Shorts editing pipelines.",
-    highlights: ["Remotion + React", "AI Editing Pipelines", "Build × Create"],
+      "Building a complete end-to-end AI video making and editing workflow—connecting scripting, thumbnail packaging, Premiere/After Effects pacing, and programmatic Remotion pipelines.",
+    highlights: ["Complete AI Workflow", "Remotion + React", "Build × Create"],
   },
 ];

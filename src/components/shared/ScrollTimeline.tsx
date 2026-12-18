@@ -80,7 +80,7 @@ export function ScrollTimeline() {
             <span
               className={cn(
                 "inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em]",
-                mode === "dev" ? "text-[#CCFF00]" : "text-[#FF2E88]"
+                mode === "dev" ? "text-[#CCFF00]" : "text-[#38BDF8]"
               )}
             >
               <Compass className="h-4 w-4" />

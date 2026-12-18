@@ -57,7 +57,7 @@ export function DevHeroSection() {
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-7"
+            className="min-w-0 lg:col-span-7"
           >
             {/* Quiet navigation & live availability line */}
             <div className="mb-7 flex flex-wrap items-center gap-3">
@@ -97,30 +97,30 @@ export function DevHeroSection() {
             </p>
 
             {/* Editorial Stats Strip (clean architectural numbers like reference hero) */}
-            <div className="mt-8 flex flex-wrap items-center gap-8 border-y border-white/[0.08] py-5 sm:gap-12">
+            <div className="mt-8 grid grid-cols-3 gap-4 border-y border-white/[0.08] py-5 sm:flex sm:flex-wrap sm:items-center sm:gap-10">
               <div>
-                <div className="font-sans text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                <div className="font-sans text-2xl font-bold tracking-tight text-white sm:text-4xl">
                   0{DEV_PROJECTS.length}
                 </div>
-                <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500">
+                <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500 sm:tracking-[0.18em]">
                   Technical Tracks
                 </div>
               </div>
-              <div className="h-9 w-px bg-white/[0.08]" />
+              <div className="hidden h-9 w-px bg-white/[0.08] sm:block" />
               <div>
-                <div className="font-sans text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                <div className="font-sans text-2xl font-bold tracking-tight text-white sm:text-4xl">
                   {SKILL_NODES.length}
                 </div>
-                <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500">
+                <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500 sm:tracking-[0.18em]">
                   Tiered Skills &amp; Tools
                 </div>
               </div>
-              <div className="h-9 w-px bg-white/[0.08]" />
+              <div className="hidden h-9 w-px bg-white/[0.08] sm:block" />
               <div>
-                <div className="font-sans text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                  2<span className="text-xl text-zinc-400">nd</span>
+                <div className="font-sans text-2xl font-bold tracking-tight text-white sm:text-4xl">
+                  2<span className="text-lg text-zinc-400 sm:text-xl">nd</span>
                 </div>
-                <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500">
+                <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500 sm:tracking-[0.18em]">
                   Year · AI &amp; ML
                 </div>
               </div>
@@ -161,7 +161,7 @@ export function DevHeroSection() {
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.85, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-5"
+            className="min-w-0 lg:col-span-5"
           >
             <DevRobotStage />
           </motion.div>
