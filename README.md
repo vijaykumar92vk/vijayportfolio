@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Vijay Kumar — Two Worlds, One Site
 
 An animated, multi-disciplinary portfolio built around a **Dual Identity** concept: seamlessly toggling between **BUILD** (Developer / Systems Engineering) and **CREATE** (Content Creation / Motion Direction).
@@ -42,3 +43,6 @@ Open `http://localhost:3000` in your browser.
 ## Customization
 
 Edit [`src/data/portfolio.ts`](src/data/portfolio.ts) to customize personal details, GitHub username, projects, videos, before/after thumbnails, reels, timeline milestones, and testimonials.
+=======
+# vijayportfolio
+>>>>>>> 511c5c9b2d8c85a0bba5c1bce8506002dc81e033
