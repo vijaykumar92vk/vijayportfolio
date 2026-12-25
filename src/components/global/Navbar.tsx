@@ -99,8 +99,21 @@ export function Navbar() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, isDevRoute]);
 
+  // Close mobile menu with Escape key
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileOpen]);
+
   // Standalone starting gateway (`/`) renders its own minimal editorial header
   if (pathname === "/") return null;
+
+  const worldAccent = isDevRoute ? "#CCFF00" : "#FF7A45";
+  const worldDotClass = isDevRoute ? "bg-[#CCFF00]" : "bg-[#FF7A45]";
 
   const switchRoute = (target: "dev" | "creator") => {
     playSfx(target === "dev" ? "switchDev" : "switchCreator");
@@ -171,33 +184,33 @@ export function Navbar() {
                   isDevRoute ? "text-black" : "text-zinc-400 hover:text-white"
                 )}
               >
-                {isDevRoute && (
-                  <motion.span
-                    layoutId="nav-world-indicator"
-                    transition={{ type: "spring", stiffness: 450, damping: 34 }}
-                    className="absolute inset-0 -z-10 rounded-full bg-white"
-                  />
-                )}
-                Build
-              </button>
-              <button
-                type="button"
-                role="tab"
-                data-cursor-zone="content"
-                aria-selected={!isDevRoute}
-                onClick={() => switchRoute("creator")}
-                className={cn(
-                  "relative z-10 rounded-full px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors",
-                  !isDevRoute ? "text-black" : "text-zinc-400 hover:text-white"
-                )}
-              >
-                {!isDevRoute && (
-                  <motion.span
-                    layoutId="nav-world-indicator"
-                    transition={{ type: "spring", stiffness: 450, damping: 34 }}
-                    className="absolute inset-0 -z-10 rounded-full bg-white"
-                  />
-                )}
+                    {isDevRoute && (
+                      <motion.span
+                        layoutId="nav-world-indicator"
+                        transition={{ type: "spring", stiffness: 450, damping: 34 }}
+                        className="absolute inset-0 -z-10 rounded-full bg-[#CCFF00]"
+                      />
+                    )}
+                    Build
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    data-cursor-zone="content"
+                    aria-selected={!isDevRoute}
+                    onClick={() => switchRoute("creator")}
+                    className={cn(
+                      "relative z-10 rounded-full px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors",
+                      !isDevRoute ? "text-black" : "text-zinc-400 hover:text-white"
+                    )}
+                  >
+                    {!isDevRoute && (
+                      <motion.span
+                        layoutId="nav-world-indicator"
+                        transition={{ type: "spring", stiffness: 450, damping: 34 }}
+                        className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-[#FF9B6A] to-[#FF7A45]"
+                      />
+                    )}
                 Create
               </button>
             </div>
@@ -240,7 +253,7 @@ export function Navbar() {
                     {isActive && (
                       <motion.span
                         layoutId="nav-active-dot"
-                        className="h-1 w-1 rounded-full bg-[#38BDF8]"
+                        className={cn("h-1.5 w-1.5 rounded-full", worldDotClass)}
                       />
                     )}
                     {item.label}
@@ -295,7 +308,7 @@ export function Navbar() {
 
             <MovingBorderButton
               onClick={() => scrollToSection("#contact")}
-              beamColor="#38BDF8"
+              beamColor={worldAccent}
               innerClassName="px-4 py-1.5 text-[11px]"
             >
               <span>Contact</span>

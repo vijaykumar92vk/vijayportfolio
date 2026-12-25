@@ -2,29 +2,45 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion, useMotionValue } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion } from "framer-motion";
 import {
-  Terminal as TerminalIcon,
+  Command,
+  Pause,
+  Play,
+  RotateCcw,
   Sliders,
   Sparkles,
-  RotateCcw,
+  Terminal as TerminalIcon,
 } from "lucide-react";
 import { useWorld } from "@/context/WorldContext";
 import { Magnetic } from "@/components/ui/Magnetic";
-import { SpotlightCard } from "@/components/ui/aceternity";
+import {
+  APPLE_EASE,
+  BentoSurface,
+  Reveal,
+} from "@/components/ui/motion";
 import { cn } from "@/lib/utils";
 
-/* 1. Interactive Flow-Field Canvas Toy */
+/* 1. Interactive Flow-Field Canvas Toy (reduced-motion safe) */
 function ShaderFlowToy() {
+  const reduced = useReducedMotion();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [speed, setSpeed] = useState(1.1);
-  const [palette, setPalette] = useState<"sky" | "white" | "dual">("dual");
-  const configRef = useRef({ speed, palette, mx: -999, my: -999 });
+  const [paused, setPaused] = useState(false);
+  const [palette, setPalette] = useState<"lime" | "cyan" | "dual">("dual");
+  const configRef = useRef({
+    speed,
+    palette,
+    paused,
+    mx: -999,
+    my: -999,
+  });
 
   useEffect(() => {
     configRef.current.speed = speed;
     configRef.current.palette = palette;
-  }, [speed, palette]);
+    configRef.current.paused = paused;
+  }, [speed, palette, paused]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -33,81 +49,91 @@ function ShaderFlowToy() {
     if (!ctx) return;
 
     let rafId = 0;
-    const w = 520;
+    const w = 540;
     const h = 280;
     canvas.width = w;
     canvas.height = h;
 
-    const nodes = Array.from({ length: 88 }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
+    const nodes = Array.from({ length: 92 }, (_, idx) => ({
+      x: ((idx * 67) % w) + (idx % 7) * 3,
+      y: ((idx * 43) % h) + (idx % 5) * 4,
       vx: 0,
       vy: 0,
-      huePick: Math.random() > 0.5,
+      huePick: idx % 2 === 0,
     }));
 
     let t = 0;
 
-    const loop = () => {
-      t += 0.014 * configRef.current.speed;
-      ctx.fillStyle = "rgba(6, 7, 10, 0.16)";
-      ctx.fillRect(0, 0, w, h);
+    const drawStaticOrFrame = () => {
+      const { mx, my, palette: pal, speed: spd, paused: isPaused } =
+        configRef.current;
 
-      const { mx, my, palette: pal, speed: spd } = configRef.current;
+      if (!isPaused || reduced) {
+        t += 0.014 * spd;
+        ctx.fillStyle = reduced ? "#06080B" : "rgba(6, 8, 11, 0.16)";
+        ctx.fillRect(0, 0, w, h);
 
-      for (const n of nodes) {
-        const angle =
-          Math.sin(n.x * 0.015 + t) * Math.cos(n.y * 0.015 - t) * Math.PI * 2;
-        n.vx = Math.cos(angle) * 1.35 * spd;
-        n.vy = Math.sin(angle) * 1.35 * spd;
+        for (const n of nodes) {
+          if (!reduced) {
+            const angle =
+              Math.sin(n.x * 0.015 + t) *
+              Math.cos(n.y * 0.015 - t) *
+              Math.PI *
+              2;
+            n.vx = Math.cos(angle) * 1.35 * spd;
+            n.vy = Math.sin(angle) * 1.35 * spd;
 
-        const dx = n.x - mx;
-        const dy = n.y - my;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 85 && dist > 1) {
-          n.vx += (dx / dist) * 2.6;
-          n.vy += (dy / dist) * 2.6;
+            const dx = n.x - mx;
+            const dy = n.y - my;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 85 && dist > 1) {
+              n.vx += (dx / dist) * 2.6;
+              n.vy += (dy / dist) * 2.6;
+            }
+
+            n.x += n.vx;
+            n.y += n.vy;
+
+            if (n.x < 0) n.x = w;
+            if (n.x > w) n.x = 0;
+            if (n.y < 0) n.y = h;
+            if (n.y > h) n.y = 0;
+          }
+
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, reduced ? 2.1 : 1.75, 0, Math.PI * 2);
+          ctx.fillStyle =
+            pal === "lime"
+              ? "#CCFF00"
+              : pal === "cyan"
+              ? "#00E5FF"
+              : n.huePick
+              ? "#CCFF00"
+              : "#00E5FF";
+          ctx.fill();
         }
-
-        n.x += n.vx;
-        n.y += n.vy;
-
-        if (n.x < 0) n.x = w;
-        if (n.x > w) n.x = 0;
-        if (n.y < 0) n.y = h;
-        if (n.y > h) n.y = 0;
-
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, 1.7, 0, Math.PI * 2);
-        ctx.fillStyle =
-          pal === "sky"
-            ? "#38BDF8"
-            : pal === "white"
-            ? "#E4E4E7"
-            : n.huePick
-            ? "#38BDF8"
-            : "#A78BFA";
-        ctx.fill();
       }
 
-      rafId = requestAnimationFrame(loop);
+      if (!reduced) {
+        rafId = requestAnimationFrame(drawStaticOrFrame);
+      }
     };
 
-    ctx.fillStyle = "#06070A";
+    ctx.fillStyle = "#06080B";
     ctx.fillRect(0, 0, w, h);
-    rafId = requestAnimationFrame(loop);
+    drawStaticOrFrame();
 
     return () => cancelAnimationFrame(rafId);
-  }, []);
+  }, [reduced, palette]);
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#06070A]">
+      <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#06080B]">
         <canvas
           ref={canvasRef}
           onMouseMove={(e) => {
             const rect = e.currentTarget.getBoundingClientRect();
-            configRef.current.mx = ((e.clientX - rect.left) / rect.width) * 520;
+            configRef.current.mx = ((e.clientX - rect.left) / rect.width) * 540;
             configRef.current.my = ((e.clientY - rect.top) / rect.height) * 280;
           }}
           onMouseLeave={() => {
@@ -117,27 +143,51 @@ function ShaderFlowToy() {
           className="h-64 w-full object-cover"
         />
         <span className="pointer-events-none absolute left-3 top-3 rounded-full border border-white/10 bg-black/75 px-3 py-1 font-mono text-[10px] text-zinc-300 backdrop-blur-md">
-          Move cursor to deflect flow field
+          {reduced
+            ? "Static constellation (Reduced Motion enabled)"
+            : "Move pointer to deflect particle flow"}
         </span>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/[0.07] bg-black/45 px-4 py-3">
-        <label className="flex items-center gap-3 font-mono text-xs text-zinc-400">
-          <span>VELOCITY</span>
-          <input
-            type="range"
-            min={0.4}
-            max={2.4}
-            step={0.1}
-            value={speed}
-            onChange={(e) => setSpeed(Number(e.target.value))}
-            className="w-28 accent-[#38BDF8]"
-          />
-          <span className="text-white">{speed.toFixed(1)}x</span>
-        </label>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-black/45 px-4 py-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {!reduced && (
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              aria-label={paused ? "Resume flow canvas" : "Pause flow canvas"}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.05] px-3 py-1 font-mono text-[10px] text-white hover:bg-white/10"
+            >
+              {paused ? (
+                <>
+                  <Play className="h-3 w-3 text-[#CCFF00]" />
+                  Play
+                </>
+              ) : (
+                <>
+                  <Pause className="h-3 w-3 text-[#00E5FF]" />
+                  Pause
+                </>
+              )}
+            </button>
+          )}
+          <label className="flex items-center gap-2.5 font-mono text-xs text-zinc-400">
+            <span>VELOCITY</span>
+            <input
+              type="range"
+              min={0.4}
+              max={2.4}
+              step={0.1}
+              value={speed}
+              onChange={(e) => setSpeed(Number(e.target.value))}
+              className="w-24 accent-[#CCFF00]"
+            />
+            <span className="text-white tabular-nums">{speed.toFixed(1)}x</span>
+          </label>
+        </div>
 
         <div className="flex items-center gap-1.5">
-          {(["sky", "white", "dual"] as const).map((p) => (
+          {(["lime", "cyan", "dual"] as const).map((p) => (
             <button
               key={p}
               type="button"
@@ -145,7 +195,7 @@ function ShaderFlowToy() {
               className={cn(
                 "rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-wider transition-colors",
                 palette === p
-                  ? "bg-white font-semibold text-black"
+                  ? "bg-[#CCFF00] font-semibold text-black"
                   : "bg-white/[0.05] text-zinc-400 hover:text-white"
               )}
             >
@@ -161,6 +211,7 @@ function ShaderFlowToy() {
 /* 2. Spring & Cipher Micro-Interactions */
 function MicroInteractionsToy() {
   const { playSfx } = useWorld();
+  const reduced = useReducedMotion();
   const [scrambleText, setScrambleText] = useState("DEPLOY_BUILD");
   const dragX = useMotionValue(0);
   const dragY = useMotionValue(0);
@@ -170,6 +221,11 @@ function MicroInteractionsToy() {
   const runScramble = () => {
     playSfx("click");
     const target = "SHIPPED_CLEANLY";
+    if (reduced) {
+      setScrambleText(target);
+      window.setTimeout(() => setScrambleText("DEPLOY_BUILD"), 1400);
+      return;
+    }
     const chars = "!<>-_\\/[]{}—=+*^?#01";
     let frame = 0;
     const interval = window.setInterval(() => {
@@ -195,13 +251,13 @@ function MicroInteractionsToy() {
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div
         ref={containerRef}
-        className="relative flex h-64 flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/[0.08] bg-[#06070A] p-4"
+        className="relative flex h-64 flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/[0.08] bg-[#06080B] p-4"
       >
         <span className="absolute left-3 top-3 font-mono text-[10px] uppercase tracking-widest text-zinc-500">
           SPRING ELASTICITY
         </span>
         <motion.div
-          drag
+          drag={!reduced}
           dragConstraints={containerRef}
           dragElastic={0.45}
           dragSnapToOrigin
@@ -213,22 +269,22 @@ function MicroInteractionsToy() {
             })
           }
           onDragEnd={() => setCoords({ x: 0, y: 0 })}
-          whileTap={{ scale: 0.93 }}
-          className="flex h-24 w-24 cursor-grab items-center justify-center rounded-2xl border border-white/20 bg-white/[0.06] font-mono text-xs font-semibold text-white backdrop-blur-md active:cursor-grabbing"
+          whileTap={reduced ? undefined : { scale: 0.93 }}
+          className="flex h-24 w-24 cursor-grab items-center justify-center rounded-2xl border border-[#CCFF00]/35 bg-[#CCFF00]/10 font-mono text-xs font-semibold text-[#CCFF00] backdrop-blur-md active:cursor-grabbing"
         >
-          DRAG ME
+          {reduced ? "SPRING" : "DRAG ME"}
         </motion.div>
-        <span className="absolute bottom-3 font-mono text-[10px] text-[#38BDF8]">
+        <span className="absolute bottom-3 font-mono text-[10px] text-[#00E5FF] tabular-nums">
           Δx: {coords.x}px · Δy: {coords.y}px
         </span>
       </div>
 
-      <div className="flex h-64 flex-col items-center justify-center gap-5 rounded-2xl border border-white/[0.08] bg-[#06070A] p-5">
+      <div className="flex h-64 flex-col items-center justify-center gap-5 rounded-2xl border border-white/[0.08] bg-[#06080B] p-5">
         <Magnetic strength={0.3}>
           <button
             type="button"
             onClick={runScramble}
-            className="rounded-full border border-white/20 bg-white/[0.05] px-6 py-3 font-mono text-xs font-semibold tracking-widest text-white transition-all hover:border-white hover:bg-white hover:text-black"
+            className="rounded-full border border-white/20 bg-white/[0.05] px-6 py-3 font-mono text-xs font-semibold tracking-widest text-white transition-all hover:border-[#CCFF00] hover:bg-[#CCFF00] hover:text-black"
           >
             {scrambleText}
           </button>
@@ -238,7 +294,7 @@ function MicroInteractionsToy() {
           <button
             type="button"
             onClick={() => playSfx("switchDev")}
-            className="inline-flex items-center gap-2 rounded-full border border-[#38BDF8]/35 bg-[#38BDF8]/10 px-6 py-2.5 font-mono text-xs text-[#38BDF8] transition-colors hover:bg-[#38BDF8] hover:text-black"
+            className="inline-flex items-center gap-2 rounded-full border border-[#00E5FF]/35 bg-[#00E5FF]/10 px-6 py-2.5 font-mono text-xs text-[#00E5FF] transition-colors hover:bg-[#00E5FF] hover:text-black"
           >
             <Sparkles className="h-3.5 w-3.5" />
             Magnetic Pull
@@ -254,7 +310,13 @@ function MicroInteractionsToy() {
 }
 
 /* 3. Interactive CLI Terminal Sandbox */
-function TerminalToy() {
+function TerminalToy({
+  externalCommand,
+  onCommandConsumed,
+}: {
+  externalCommand: string | null;
+  onCommandConsumed: () => void;
+}) {
   const router = useRouter();
   const { setMode, triggerKonami, playSfx } = useWorld();
   const [input, setInput] = useState("");
@@ -313,13 +375,21 @@ function TerminalToy() {
     ]);
   };
 
+  useEffect(() => {
+    if (externalCommand) {
+      runCommand(externalCommand);
+      onCommandConsumed();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalCommand]);
+
   return (
-    <div className="flex h-72 flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#06070A] p-5 font-mono text-xs">
+    <div className="flex h-72 flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#06080B] p-5 font-mono text-xs">
       <div className="space-y-1.5 overflow-y-auto pr-1">
         {lines.map((l, i) => (
           <div
             key={i}
-            className={l.type === "cmd" ? "text-[#38BDF8]" : "text-zinc-300"}
+            className={l.type === "cmd" ? "text-[#CCFF00]" : "text-zinc-300"}
           >
             {l.text}
           </div>
@@ -340,7 +410,7 @@ function TerminalToy() {
               key={chip}
               type="button"
               onClick={() => runCommand(chip)}
-              className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 text-[10px] text-zinc-400 transition-colors hover:border-white/30 hover:text-white"
+              className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 text-[10px] text-zinc-400 transition-colors hover:border-[#CCFF00]/45 hover:text-white"
             >
               {chip}
             </button>
@@ -355,9 +425,10 @@ function TerminalToy() {
           }}
           className="flex items-center gap-2"
         >
-          <span className="text-[#38BDF8]">$</span>
+          <span className="text-[#CCFF00]">$</span>
           <input
             type="text"
+            aria-label="Terminal command input"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="type command (e.g. help, stack, mode create)..."
@@ -367,7 +438,7 @@ function TerminalToy() {
             type="button"
             onClick={() => setLines([{ type: "out", text: "Terminal reset." }])}
             aria-label="Reset terminal"
-            className="text-zinc-500 hover:text-white"
+            className="text-zinc-500 transition-colors hover:text-white"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
@@ -378,36 +449,59 @@ function TerminalToy() {
 }
 
 export function LabSection() {
-  const { playSfx } = useWorld();
+  const { playSfx, setCommandOpen, triggerKonami } = useWorld();
+  const reduced = useReducedMotion();
   const [activeTab, setActiveTab] = useState<"terminal" | "shader" | "motion">(
     "terminal"
   );
+  const [queuedCmd, setQueuedCmd] = useState<string | null>(null);
 
   const tabs = [
-    { id: "terminal" as const, label: "CLI Sandbox", icon: TerminalIcon },
-    { id: "shader" as const, label: "Flow Canvas", icon: Sliders },
-    { id: "motion" as const, label: "Spring UI", icon: Sparkles },
+    {
+      id: "terminal" as const,
+      label: "CLI Sandbox",
+      icon: TerminalIcon,
+      desc: "Interactive profile shell with live commands & realm switching.",
+    },
+    {
+      id: "shader" as const,
+      label: "Flow Canvas",
+      icon: Sliders,
+      desc: "Real-time HTML5 particle flow field with velocity & palette controls.",
+    },
+    {
+      id: "motion" as const,
+      label: "Spring UI",
+      icon: Sparkles,
+      desc: "Elastic drag physics, kinetic cipher typography, and magnetic pull.",
+    },
   ];
+
+  const activeMeta = tabs.find((t) => t.id === activeTab) ?? tabs[0];
 
   return (
     <section
       id="dev-lab"
-      className="relative border-b border-white/[0.07] bg-[#060608] py-24 sm:py-28"
+      className="relative border-b border-white/[0.07] bg-[#050608] py-20 sm:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+        <Reveal className="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
-            <span className="font-mono text-xs uppercase tracking-[0.24em] text-zinc-500">
+            <span className="font-mono text-xs uppercase tracking-[0.24em] text-[#CCFF00]">
               04 // INTERACTIVE PLAYGROUND
             </span>
-            <h2 className="mt-3 text-4xl font-bold tracking-[-0.03em] text-white sm:text-5xl">
+            <h2 className="mt-2.5 text-4xl font-bold tracking-[-0.03em] text-white sm:text-5xl">
               Mini code{" "}
-              <span className="text-[#38BDF8]">sandbox.</span>
+              <span className="text-[#00E5FF]">sandbox.</span>
             </h2>
           </div>
 
-          {/* Aceternity Sliding Pill Tabs */}
-          <div className="inline-flex rounded-full border border-white/[0.09] bg-[#0A0B0E] p-1">
+          {/* Sliding Pill Tabs */}
+          <div
+            role="tablist"
+            aria-label="Interactive code lab demos"
+            className="inline-flex rounded-full border border-white/[0.09] bg-[#0A0C10] p-1"
+          >
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
@@ -415,13 +509,17 @@ export function LabSection() {
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => {
                     playSfx("click");
                     setActiveTab(tab.id);
                   }}
                   className={cn(
                     "relative z-10 inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-mono text-xs transition-colors",
-                    active ? "text-black" : "text-zinc-400 hover:text-white"
+                    active
+                      ? "font-semibold text-black"
+                      : "text-zinc-400 hover:text-white"
                   )}
                 >
                   {active && (
@@ -432,7 +530,7 @@ export function LabSection() {
                         stiffness: 420,
                         damping: 32,
                       }}
-                      className="absolute inset-0 -z-10 rounded-full bg-white"
+                      className="absolute inset-0 -z-10 rounded-full bg-[#CCFF00]"
                     />
                   )}
                   <Icon className="h-3.5 w-3.5" />
@@ -441,16 +539,115 @@ export function LabSection() {
               );
             })}
           </div>
-        </div>
+        </Reveal>
 
-        <SpotlightCard
-          spotlightColor="rgba(56, 189, 248, 0.08)"
-          className="p-5 sm:p-7"
-        >
-          {activeTab === "terminal" && <TerminalToy />}
-          {activeTab === "shader" && <ShaderFlowToy />}
-          {activeTab === "motion" && <MicroInteractionsToy />}
-        </SpotlightCard>
+        {/* Asymmetric Bento Playground Layout (8 + 4) */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
+          <BentoSurface
+            theme="dev"
+            hoverLift={false}
+            spotlightColor="rgba(0, 229, 255, 0.09)"
+            className="p-5 sm:p-7 lg:col-span-8"
+          >
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTab}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
+                animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                transition={{ duration: 0.25, ease: APPLE_EASE }}
+              >
+                {activeTab === "terminal" && (
+                  <TerminalToy
+                    externalCommand={queuedCmd}
+                    onCommandConsumed={() => setQueuedCmd(null)}
+                  />
+                )}
+                {activeTab === "shader" && <ShaderFlowToy />}
+                {activeTab === "motion" && <MicroInteractionsToy />}
+              </motion.div>
+            </AnimatePresence>
+          </BentoSurface>
+
+          {/* Right Bento Context & Quick Launcher Column */}
+          <div className="flex flex-col gap-4 lg:col-span-4 lg:gap-5">
+            <BentoSurface
+              theme="dev"
+              spotlightColor="rgba(204, 255, 0, 0.09)"
+              className="flex flex-1 flex-col justify-between p-5 sm:p-6"
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#CCFF00]">
+                    ACTIVE MODULE
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-emerald-300">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+                    READY
+                  </span>
+                </div>
+                <h3 className="mt-3 text-xl font-bold text-white">
+                  {activeMeta.label}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                  {activeMeta.desc}
+                </p>
+              </div>
+
+              <div className="mt-5 border-t border-white/[0.07] pt-4">
+                <p className="font-mono text-[10px] uppercase tracking-widest text-zinc-500">
+                  QUICK RUN
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {["whoami", "stack", "projects"].map((cmd) => (
+                    <button
+                      key={cmd}
+                      type="button"
+                      onClick={() => {
+                        setActiveTab("terminal");
+                        setQueuedCmd(cmd);
+                      }}
+                      className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-[10px] text-zinc-300 transition-colors hover:border-[#CCFF00]/45 hover:text-white"
+                    >
+                      $ {cmd}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </BentoSurface>
+
+            <BentoSurface
+              theme="dev"
+              spotlightColor="rgba(0, 229, 255, 0.1)"
+              className="p-5 sm:p-6"
+            >
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#00E5FF]">
+                POWER SHORTCUTS
+              </span>
+              <div className="mt-3.5 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx("paletteOpen");
+                    setCommandOpen(true);
+                  }}
+                  className="flex items-center justify-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5 font-mono text-[11px] text-zinc-200 transition-colors hover:border-white/30 hover:bg-white/[0.08]"
+                >
+                  <Command className="h-3.5 w-3.5 text-[#00E5FF]" />
+                  <span>Palette ⌘K</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => triggerKonami()}
+                  className="flex items-center justify-center gap-1.5 rounded-2xl border border-[#CCFF00]/25 bg-[#CCFF00]/[0.08] px-3 py-2.5 font-mono text-[11px] text-[#CCFF00] transition-colors hover:bg-[#CCFF00] hover:text-black"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>Overdrive</span>
+                </button>
+              </div>
+            </BentoSurface>
+          </div>
+        </div>
       </div>
     </section>
   );

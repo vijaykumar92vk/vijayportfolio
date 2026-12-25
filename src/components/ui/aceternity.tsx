@@ -6,6 +6,7 @@ import {
   motion,
   useMotionTemplate,
   useMotionValue,
+  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -79,14 +80,15 @@ export function FlipWords({
   duration?: number;
   className?: string;
 }) {
+  const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
     const id = window.setInterval(() => {
       setIndex((prev) => (prev + 1) % words.length);
-    }, duration);
+    }, reduced ? duration * 1.6 : duration);
     return () => window.clearInterval(id);
-  }, [words.length, duration]);
+  }, [words.length, duration, reduced]);
 
   const current = words[index];
 
@@ -95,10 +97,10 @@ export function FlipWords({
       <AnimatePresence mode="wait">
         <motion.span
           key={current}
-          initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          exit={{ opacity: 0, y: -14, filter: "blur(6px)" }}
-          transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 14, filter: "blur(6px)" }}
+          animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)" }}
+          exit={reduced ? { opacity: 0 } : { opacity: 0, y: -14, filter: "blur(6px)" }}
+          transition={{ duration: reduced ? 0.16 : 0.42, ease: [0.22, 1, 0.36, 1] }}
           className="inline-block"
         >
           {current}
@@ -172,21 +174,27 @@ export function MovingBorderButton({
   beamColor?: string;
   type?: "button" | "submit";
 }) {
+  const reduced = useReducedMotion();
   return (
     <button
       type={type}
       onClick={onClick}
       className={cn(
-        "group relative inline-flex overflow-hidden rounded-full p-[1px] focus:outline-none",
+        "group relative inline-flex overflow-hidden rounded-full p-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050608]",
         className
       )}
     >
       <span
         aria-hidden="true"
         style={{
-          background: `conic-gradient(from 90deg at 50% 50%, transparent 0%, transparent 72%, ${beamColor} 88%, #FFFFFF 96%, transparent 100%)`,
+          background: reduced
+            ? `linear-gradient(135deg, ${beamColor}66, rgba(255,255,255,0.25))`
+            : `conic-gradient(from 90deg at 50% 50%, transparent 0%, transparent 72%, ${beamColor} 88%, #FFFFFF 96%, transparent 100%)`,
         }}
-        className="absolute inset-[-180%] animate-border-spin opacity-85 transition-opacity group-hover:opacity-100"
+        className={cn(
+          "absolute inset-[-180%] opacity-85 transition-opacity group-hover:opacity-100",
+          !reduced && "animate-border-spin"
+        )}
       />
       <span
         className={cn(

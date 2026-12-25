@@ -84,11 +84,11 @@ export function ContactSection() {
     });
   };
 
-  const accentText = mode === "dev" ? "text-[#CCFF00]" : "text-[#38BDF8]";
+  const accentText = mode === "dev" ? "text-[#CCFF00]" : "text-[#FF9B6A]";
   const accentBtn =
     mode === "dev"
       ? "bg-[#CCFF00] text-black hover:shadow-dev-glow"
-      : "bg-white text-black hover:bg-[#38BDF8] hover:text-black";
+      : "bg-gradient-to-r from-[#FF9B6A] to-[#FF7A45] text-black hover:shadow-sunset-glow";
 
   return (
     <section
@@ -99,7 +99,7 @@ export function ContactSection() {
       <div
         className={cn(
           "pointer-events-none absolute left-1/2 top-0 h-72 w-[36rem] -translate-x-1/2 rounded-full blur-[150px]",
-          mode === "dev" ? "bg-[#CCFF00]/12" : "bg-[#38BDF8]/12"
+          mode === "dev" ? "bg-[#CCFF00]/12" : "bg-[#FF7A45]/14"
         )}
       />
 
@@ -213,7 +213,7 @@ export function ContactSection() {
                         step >= n
                           ? mode === "dev"
                             ? "bg-[#CCFF00] text-black"
-                            : "bg-[#38BDF8] text-black"
+                            : "bg-[#FF7A45] text-black"
                           : "border border-white/15 text-zinc-500"
                       )}
                     >
@@ -243,7 +243,7 @@ export function ContactSection() {
                       "mx-auto flex h-16 w-16 items-center justify-center rounded-2xl",
                       mode === "dev"
                         ? "bg-[#CCFF00]/15 text-[#CCFF00]"
-                        : "bg-[#38BDF8]/15 text-[#38BDF8]"
+                        : "bg-[#FF7A45]/15 text-[#FF9B6A]"
                     )}
                   >
                     <Check className="h-8 w-8" />
@@ -318,7 +318,7 @@ export function ContactSection() {
                                   active
                                     ? mode === "dev"
                                       ? "border-[#CCFF00] bg-[#CCFF00]/10"
-                                      : "border-[#38BDF8] bg-[#38BDF8]/12"
+                                      : "border-[#FF7A45] bg-[#FF7A45]/12"
                                     : "border-white/10 bg-white/[0.02] hover:border-white/25"
                                 )}
                               >
@@ -384,7 +384,7 @@ export function ContactSection() {
                                   engagement === opt
                                     ? mode === "dev"
                                       ? "border-[#CCFF00] bg-[#CCFF00] font-bold text-black"
-                                      : "border-[#38BDF8] bg-[#38BDF8] font-bold text-black"
+                                      : "border-[#FF7A45] bg-[#FF7A45] font-bold text-black"
                                     : "border-white/10 bg-white/[0.03] text-zinc-300 hover:border-white/25"
                                 )}
                               >

@@ -8,6 +8,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { MotionConfig } from "framer-motion";
 import { WorldMode } from "@/data/portfolio";
 import { SoundEffect, soundEngine } from "@/lib/sound";
 
@@ -191,7 +192,9 @@ export function WorldProvider({
   );
 
   return (
-    <WorldContext.Provider value={value}>{children}</WorldContext.Provider>
+    <MotionConfig reducedMotion="user">
+      <WorldContext.Provider value={value}>{children}</WorldContext.Provider>
+    </MotionConfig>
   );
 }
 

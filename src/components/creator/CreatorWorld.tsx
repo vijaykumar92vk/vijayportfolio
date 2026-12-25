@@ -11,6 +11,7 @@ import { CreatorPhotoGallery } from "@/components/creator/CreatorPhotoGallery";
 import { SocialMetrics } from "@/components/creator/SocialMetrics";
 import { ThumbnailSlider } from "@/components/creator/ThumbnailSlider";
 import { LeadershipAndAwards } from "@/components/creator/LeadershipAndAwards";
+import { APPLE_EASE } from "@/components/ui/motion";
 
 export function CreatorWorld() {
   return (
@@ -19,9 +20,9 @@ export function CreatorWorld() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.42, ease: APPLE_EASE }}
       data-cursor-zone="content"
-      className="relative bg-[#060608]"
+      className="bg-creator-mesh relative"
     >
       <CreateHeroSection />
       <CreateAboutSection />

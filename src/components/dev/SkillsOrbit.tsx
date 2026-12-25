@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Code2, Layout, Database, Cpu, Wrench } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Code2, Cpu, Database, Layout, Wrench } from "lucide-react";
 import { SKILL_NODES, SkillLevel, SkillNode } from "@/data/portfolio";
 import { useWorld } from "@/context/WorldContext";
+import { APPLE_EASE, Reveal } from "@/components/ui/motion";
 import { cn } from "@/lib/utils";
 
 interface SkillPillar {
@@ -59,13 +60,13 @@ const TIER_STYLE: Record<
 > = {
   Proficient: {
     width: "92%",
-    badge: "border-emerald-400/35 bg-emerald-400/10 text-emerald-300",
-    bar: "from-emerald-400 to-teal-300",
+    badge: "border-[#CCFF00]/40 bg-[#CCFF00]/10 text-[#CCFF00]",
+    bar: "from-[#CCFF00] to-emerald-400",
   },
   "Working Knowledge": {
     width: "74%",
-    badge: "border-[#38BDF8]/35 bg-[#38BDF8]/10 text-[#38BDF8]",
-    bar: "from-[#38BDF8] to-indigo-400",
+    badge: "border-[#00E5FF]/40 bg-[#00E5FF]/10 text-[#00E5FF]",
+    bar: "from-[#00E5FF] to-sky-400",
   },
   Learning: {
     width: "54%",
@@ -73,7 +74,7 @@ const TIER_STYLE: Record<
     bar: "from-amber-300 to-orange-300",
   },
   Exploring: {
-    width: "36%",
+    width: "38%",
     badge: "border-purple-400/35 bg-purple-400/10 text-purple-300",
     bar: "from-purple-400 to-fuchsia-300",
   },
@@ -97,41 +98,111 @@ const TOOL_STRIP = [
 ];
 
 /**
- * Horizontal Expanding Capability Deck inspired by the reference video (00:03-00:05 & 00:50),
- * enhanced with Framer Motion spring expansion and honest proficiency tier bars.
+ * Interactive Horizontal Expanding Bento Capability Deck for BUILD
+ * with spring expansion, keyboard navigation, mobile quick-switch pills,
+ * and honest proficiency tier bars.
  */
 export function SkillsOrbit() {
   const { playSfx } = useWorld();
+  const reduced = useReducedMotion();
   const [activeId, setActiveId] = useState<SkillNode["category"]>("frontend");
 
   const ticker = [...TOOL_STRIP, ...TOOL_STRIP];
 
+  const handlePillarKeyDown = (
+    e: React.KeyboardEvent,
+    idx: number,
+    id: SkillNode["category"]
+  ) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      setActiveId(id);
+      playSfx("click");
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      const next = PILLARS[(idx + 1) % PILLARS.length];
+      setActiveId(next.id);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      const prev = PILLARS[(idx - 1 + PILLARS.length) % PILLARS.length];
+      setActiveId(prev.id);
+    }
+  };
+
   return (
     <section
       id="dev-skills"
-      className="relative border-b border-white/[0.07] bg-[#060608] py-24 sm:py-32"
+      className="relative border-b border-white/[0.07] bg-[#050608] py-20 sm:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <Reveal className="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
-            <span className="font-mono text-xs uppercase tracking-[0.24em] text-zinc-500">
+            <span className="font-mono text-xs uppercase tracking-[0.24em] text-[#CCFF00]">
               02 // CAPABILITIES &amp; STACK
             </span>
-            <h2 className="mt-3 text-4xl font-bold tracking-[-0.03em] text-white sm:text-5xl">
+            <h2 className="mt-2.5 text-4xl font-bold tracking-[-0.03em] text-white sm:text-5xl">
               Technical{" "}
-              <span className="text-[#38BDF8]">skills &amp; depth.</span>
+              <span className="text-[#00E5FF]">skills &amp; depth.</span>
             </h2>
           </div>
-          <p className="max-w-md text-sm text-zinc-400">
-            Hover or click any pillar to expand its stack. Every skill is
-            honestly marked as Proficient, Working Knowledge, Learning, or
-            Exploring.
-          </p>
+
+          {/* Proficiency Legend Pills */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                "Proficient",
+                "Working Knowledge",
+                "Learning",
+                "Exploring",
+              ] as SkillLevel[]
+            ).map((level) => (
+              <span
+                key={level}
+                className={cn(
+                  "rounded-full border px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider",
+                  TIER_STYLE[level].badge
+                )}
+              >
+                {level}
+              </span>
+            ))}
+          </div>
+        </Reveal>
+
+        {/* Quick Category Switcher Pills (great on phone & keyboard navigation) */}
+        <div
+          role="tablist"
+          aria-label="Skill categories"
+          className="mb-4 flex flex-wrap gap-2 lg:hidden"
+        >
+          {PILLARS.map((pillar) => {
+            const active = activeId === pillar.id;
+            return (
+              <button
+                key={pillar.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setActiveId(pillar.id);
+                  playSfx("click");
+                }}
+                className={cn(
+                  "relative rounded-full border px-3.5 py-1.5 font-mono text-xs transition-colors",
+                  active
+                    ? "border-[#CCFF00] bg-[#CCFF00] font-semibold text-black"
+                    : "border-white/12 bg-white/[0.03] text-zinc-400 hover:text-white"
+                )}
+              >
+                {pillar.index} · {pillar.title}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Desktop Horizontal Expanding Accordion Cards (Reference 00:03-00:05 UX!) */}
-        <div className="flex flex-col gap-3 lg:h-[430px] lg:flex-row">
-          {PILLARS.map((pillar) => {
+        {/* Expanding Bento Accordion Deck */}
+        <div className="flex flex-col gap-3.5 lg:h-[450px] lg:flex-row">
+          {PILLARS.map((pillar, idx) => {
             const Icon = pillar.icon;
             const isActive = activeId === pillar.id;
             const pillarSkills = SKILL_NODES.filter(
@@ -141,7 +212,7 @@ export function SkillsOrbit() {
             return (
               <motion.div
                 key={pillar.id}
-                layout
+                layout={!reduced}
                 onMouseEnter={() => {
                   if (activeId !== pillar.id) {
                     setActiveId(pillar.id);
@@ -153,44 +224,45 @@ export function SkillsOrbit() {
                   playSfx("click");
                 }}
                 animate={{
-                  flexGrow: isActive ? 3.2 : 1,
+                  flexGrow: isActive ? 3.3 : 1,
                 }}
-                transition={{ type: "spring", stiffness: 260, damping: 30 }}
+                transition={{
+                  type: "spring",
+                  stiffness: 260,
+                  damping: 30,
+                }}
                 role="button"
                 tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setActiveId(pillar.id);
-                  }
-                }}
+                aria-expanded={isActive}
+                onKeyDown={(e) => handlePillarKeyDown(e, idx, pillar.id)}
                 className={cn(
-                  "group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border p-6 transition-colors duration-300 lg:basis-0",
+                  "group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[28px] border p-5 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CCFF00] sm:p-6 lg:basis-0",
                   isActive
-                    ? "border-white/20 bg-gradient-to-b from-[#111319] to-[#0A0B0F] shadow-[0_20px_70px_rgba(0,0,0,0.65)]"
-                    : "border-white/[0.07] bg-[#090A0D] hover:border-white/15"
+                    ? "bento-surface-dev border-[#CCFF00]/30 shadow-[0_24px_70px_-20px_rgba(0,0,0,0.85)]"
+                    : "border-white/[0.08] bg-[#090B0F] hover:border-white/18",
+                  !isActive && "hidden lg:flex"
                 )}
               >
-                {/* Subtle Aceternity top hairline glow on active card */}
+                {/* Top hairline light beam on active card */}
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#38BDF8] to-transparent"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#CCFF00] to-transparent"
                   />
                 )}
 
                 {/* Card Header */}
                 <div className="flex items-start justify-between gap-3">
-                  <div>
+                  <div className="min-w-0">
                     <span
                       className={cn(
                         "font-mono text-[11px] tracking-[0.22em]",
-                        isActive ? "text-[#38BDF8]" : "text-zinc-600"
+                        isActive ? "text-[#CCFF00]" : "text-zinc-500"
                       )}
                     >
                       {pillar.index}
                     </span>
-                    <h3 className="mt-2 text-xl font-bold tracking-tight text-white sm:text-2xl">
+                    <h3 className="mt-1.5 text-xl font-bold tracking-tight text-white sm:text-2xl">
                       {pillar.title}
                     </h3>
                     <p className="mt-1 text-xs text-zinc-400">
@@ -199,33 +271,44 @@ export function SkillsOrbit() {
                   </div>
                   <span
                     className={cn(
-                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border transition-colors",
+                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border transition-all duration-300",
                       isActive
-                        ? "border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8]"
-                        : "border-white/10 bg-white/[0.03] text-zinc-500"
+                        ? "border-[#CCFF00]/40 bg-[#CCFF00]/10 text-[#CCFF00]"
+                        : "border-white/10 bg-white/[0.03] text-zinc-500 group-hover:text-zinc-200"
                     )}
                   >
                     <Icon className="h-4 w-4" />
                   </span>
                 </div>
 
-                {/* Expanded Interactive Skill Rows (Reference 00:50 inspired!) */}
+                {/* Expanded Interactive Skill Rows */}
                 <AnimatePresence mode="wait">
                   {isActive ? (
                     <motion.div
                       key={`content-${pillar.id}`}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 6 }}
-                      transition={{ duration: 0.28 }}
-                      className="mt-6 space-y-4 overflow-y-auto pr-1"
+                      initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                      animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                      exit={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                      transition={{ duration: 0.28, ease: APPLE_EASE }}
+                      className="mt-5 space-y-3 overflow-y-auto pr-1"
                     >
-                      {pillarSkills.map((sk) => {
+                      {pillarSkills.map((sk, sIdx) => {
                         const meta = TIER_STYLE[sk.proficiency];
                         return (
-                          <div
+                          <motion.div
                             key={sk.id}
-                            className="rounded-2xl border border-white/[0.07] bg-black/45 p-3.5"
+                            initial={
+                              reduced ? { opacity: 0 } : { opacity: 0, y: 8 }
+                            }
+                            animate={
+                              reduced ? { opacity: 1 } : { opacity: 1, y: 0 }
+                            }
+                            transition={{
+                              duration: 0.3,
+                              delay: reduced ? 0 : sIdx * 0.05,
+                              ease: APPLE_EASE,
+                            }}
+                            className="rounded-2xl border border-white/[0.07] bg-black/50 p-3.5 transition-colors hover:border-white/15"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="text-sm font-semibold text-white">
@@ -241,14 +324,19 @@ export function SkillsOrbit() {
                               </span>
                             </div>
 
-                            {/* Animated clean progress bar */}
-                            <div className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                            <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-400">
+                              {sk.tagline}
+                            </p>
+
+                            {/* Animated level bar */}
+                            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
                               <motion.div
-                                initial={{ width: 0 }}
+                                initial={{ width: reduced ? meta.width : 0 }}
                                 animate={{ width: meta.width }}
                                 transition={{
-                                  duration: 0.55,
-                                  ease: [0.22, 1, 0.36, 1],
+                                  duration: reduced ? 0 : 0.65,
+                                  delay: reduced ? 0 : 0.08 + sIdx * 0.05,
+                                  ease: APPLE_EASE,
                                 }}
                                 className={cn(
                                   "h-full rounded-full bg-gradient-to-r",
@@ -261,13 +349,13 @@ export function SkillsOrbit() {
                               {sk.subSkills.map((sub) => (
                                 <span
                                   key={sub}
-                                  className="rounded-md bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-zinc-400"
+                                  className="rounded-md border border-white/[0.06] bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-zinc-300"
                                 >
                                   {sub}
                                 </span>
                               ))}
                             </div>
-                          </div>
+                          </motion.div>
                         );
                       })}
                     </motion.div>
@@ -276,16 +364,21 @@ export function SkillsOrbit() {
                       key={`collapsed-${pillar.id}`}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      className="mt-6 hidden flex-wrap gap-1.5 lg:flex"
+                      className="mt-6 hidden flex-col gap-3 lg:flex"
                     >
-                      {pillarSkills.map((sk) => (
-                        <span
-                          key={sk.id}
-                          className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-2.5 py-1 font-mono text-[10px] text-zinc-400"
-                        >
-                          {sk.name}
-                        </span>
-                      ))}
+                      <div className="flex flex-wrap gap-1.5">
+                        {pillarSkills.map((sk) => (
+                          <span
+                            key={sk.id}
+                            className="rounded-lg border border-white/[0.07] bg-white/[0.025] px-2.5 py-1 font-mono text-[10px] text-zinc-400"
+                          >
+                            {sk.name}
+                          </span>
+                        ))}
+                      </div>
+                      <span className="border-t border-white/[0.06] pt-3 font-mono text-[10px] uppercase tracking-widest text-zinc-500 transition-colors group-hover:text-[#CCFF00]">
+                        Hover or press Enter →
+                      </span>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -294,16 +387,17 @@ export function SkillsOrbit() {
           })}
         </div>
 
-        {/* Quiet Monochrome Tool Ticker (inspired by reference 00:05 & 00:51) */}
-        <div className="relative mt-12 overflow-hidden border-y border-white/[0.06] py-4">
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#060608] to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[#060608] to-transparent" />
-          <div className="marquee-track flex w-max animate-marquee-left items-center gap-10 pr-10">
+        {/* Clean Monochrome Tool Ticker */}
+        <div className="relative mt-10 overflow-hidden rounded-2xl border border-white/[0.06] bg-white/[0.015] py-3.5">
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#050608] to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[#050608] to-transparent" />
+          <div className="marquee-track flex w-max animate-marquee-left items-center gap-8 px-4 pr-8">
             {ticker.map((tool, i) => (
               <span
                 key={`${tool}-${i}`}
-                className="font-mono text-xs uppercase tracking-[0.22em] text-zinc-500 transition-colors hover:text-zinc-200"
+                className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.2em] text-zinc-400 transition-colors hover:text-white"
               >
+                <span className="h-1 w-1 rounded-full bg-[#CCFF00]/75" />
                 {tool}
               </span>
             ))}
