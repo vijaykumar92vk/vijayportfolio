@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="vk-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171A24" />
+      <stop offset="50%" stop-color="#0A0C12" />
+      <stop offset="100%" stop-color="#050508" />
+    </linearGradient>
+
+    <radialGradient id="vk-glow-build" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(11 11) rotate(45) scale(36)">
+      <stop offset="0%" stop-color="#CCFF00" stop-opacity="0.22" />
+      <stop offset="52%" stop-color="#00E5FF" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#00E5FF" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="vk-glow-create" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(54 53) rotate(225) scale(38)">
+      <stop offset="0%" stop-color="#FF7A45" stop-opacity="0.26" />
+      <stop offset="52%" stop-color="#FF3B7F" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#FF3B7F" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="vk-rim" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.3" />
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.09" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.16" />
+    </linearGradient>
+
+    <linearGradient id="vk-top-catch" x1="14" y1="3" x2="50" y2="3" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.38" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="vk-letter" x1="32" y1="14" x2="32" y2="45" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E4E4EC" />
+    </linearGradient>
+
+    <linearGradient id="vk-bar-build" x1="12" y1="52.7" x2="30.5" y2="52.7" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CCFF00" />
+      <stop offset="100%" stop-color="#00E5FF" />
+    </linearGradient>
+
+    <linearGradient id="vk-bar-create" x1="33.5" y1="52.7" x2="52" y2="52.7" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF7A45" />
+      <stop offset="100%" stop-color="#FF3B7F" />
+    </linearGradient>
+
+    <clipPath id="vk-clip">
+      <rect x="2" y="2" width="60" height="60" rx="15" />
+    </clipPath>
+  </defs>
+
+  <!-- Obsidian Apple Squircle Surface -->
+  <g clip-path="url(#vk-clip)">
+    <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#vk-bg)" />
+    <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#vk-glow-build)" />
+    <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#vk-glow-create)" />
+    <!-- Smooth Top Specular Rim Catch -->
+    <rect x="14" y="2.4" width="36" height="1.2" rx="0.6" fill="url(#vk-top-catch)" />
+  </g>
+
+  <!-- Crisp Metallic Hairline Border -->
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="14.25" stroke="url(#vk-rim)" stroke-width="1.5" />
+
+  <!-- Architectural Geometric VK Monogram -->
+  <path
+    d="M10.5 14.5 H16.3 L21 33.4 L25.7 14.5 H31.5 L23.8 44.5 H18.2 Z"
+    fill="url(#vk-letter)"
+  />
+  <path
+    d="M35 14.5 H40.3 V26.1 L47.2 14.5 H53.6 L44.9 28.1 L53.9 44.5 H47.5 L41.2 32.1 L40.3 33.4 V44.5 H35 Z"
+    fill="url(#vk-letter)"
+  />
+
+  <!-- Dual-World Signature Accent Bars (BUILD Lime/Cyan | CREATE Amber/Rose) -->
+  <rect x="12" y="51" width="18.5" height="3.4" rx="1.7" fill="url(#vk-bar-build)" />
+  <rect x="33.5" y="51" width="18.5" height="3.4" rx="1.7" fill="url(#vk-bar-create)" />
+</svg>
